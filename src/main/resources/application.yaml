@@ -1,0 +1,36 @@
+server:
+  port: 8081
+
+  profiles:
+    active: default
+
+  tomcat:
+    max-keep-alive-requests: 100
+    max-connections: 8192
+    connection-timeout: 5s
+    accept-count: 100
+    max-swallow-size: 2MB
+    threads:
+      min-spare: 50
+      max: 300
+
+spring:
+  application:
+    name: text-game-engine
+  datasource:
+    url: jdbc:postgresql://localhost:5432/gameEngine
+    username: ${TEXT_GAME_ENGINE_DB_USERNAME}
+    password: ${TEXT_GAME_ENGINE_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    connection-timeout: 20000
+    max-pool-size: 250
+    idle-timeout: 300000
+    min-idle: 5
+
+logging:
+  level:
+    org:
+      springframework:
+        web: INFO
+      hibernate: INFO
+
