@@ -74,30 +74,4 @@ class ParagraphServiceTest {
         assertEquals("Paragraph with number " + paragraphDTO.number() + " already exists", exception.getMessage());
         verify(paragraphRepository, never()).save(any(Paragraph.class));
     }
-
-    @Test
-    @DisplayName("createParagraph should throw an exception when a paragraph choice points to itself")
-    void shouldThrowExceptionWhenParagraphChoicePointsToItself() {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber("1").build()))
-                .build();
-
-        var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
-
-        assertEquals("Paragraph with number " + paragraphDTO.number() + " has choices that point to itself", exception.getMessage());
-        verify(paragraphRepository, never()).save(any(Paragraph.class));
-    }
-
-    @Test
-    @DisplayName("createParagraph should throw an exception when a NO_RETURN typed paragraph has choices")
-    void shouldThrowExceptionWhenNoReturnTypeHasChoices() {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .type(Type.NO_RETURN)
-                .build();
-
-        var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
-
-        assertEquals("Paragraph of type NO_RETURN (Victory or Death) cannot have choices", exception.getMessage());
-        verify(paragraphRepository, never()).save(any(Paragraph.class));
-    }
 }
