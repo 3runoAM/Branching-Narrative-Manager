@@ -54,7 +54,7 @@ class ParagraphServiceTest {
     void createParagraphShouldCreateParagraph() {
         ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByNumber(Integer.parseInt(paragraphDTO.number()))).thenReturn(false);
+        when(paragraphRepository.existsByNumber(paragraphDTO.number())).thenReturn(false);
         when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(getValidParagraph());
 
         paragraphService.createParagraph(paragraphDTO);
@@ -67,7 +67,7 @@ class ParagraphServiceTest {
     void shouldThrowExceptionWhenParagraphAlreadyExists() {
         ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByNumber(Integer.parseInt(paragraphDTO.number()))).thenReturn(true);
+        when(paragraphRepository.existsByNumber(paragraphDTO.number())).thenReturn(true);
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             paragraphService.createParagraph(paragraphDTO);

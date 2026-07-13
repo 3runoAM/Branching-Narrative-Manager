@@ -18,7 +18,7 @@ class ParagraphService {
     public void createParagraph(ParagraphDTO paragraphDTO) {
         log.info("Creating paragraph with number: {}", paragraphDTO.number());
 
-        if (paragraphRepository.existsByNumber(Integer.parseInt(paragraphDTO.number()))) {
+        if (paragraphRepository.existsByNumber(paragraphDTO.number())) {
             throw new IllegalArgumentException("Paragraph with number " + paragraphDTO.number() + " already exists");
         }
 

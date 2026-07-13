@@ -5,7 +5,6 @@ import com.brunoam.text_game_engine.paragraph.Type;
 import com.brunoam.text_game_engine.paragraph.dto.ChoiceDTO;
 import com.brunoam.text_game_engine.paragraph.dto.ParagraphDTO;
 import org.junit.jupiter.api.DisplayName;
-import org.mockito.Mock;
 import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,8 +21,8 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(StoryCreationController.class)
-public class StoryCreationControllerTest {
+@WebMvcTest(StoryController.class)
+public class StoryControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
