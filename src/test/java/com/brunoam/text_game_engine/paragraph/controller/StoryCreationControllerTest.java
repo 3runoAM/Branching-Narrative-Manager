@@ -38,9 +38,18 @@ public class StoryCreationControllerTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
-                .number("1")
+                .name("1")
                 .description("Description test")
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber("2").build()))
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationName("2").requirements(List.of()).build()))
+                .type(Type.STORY)
+                .build();
+    }
+
+    private ParagraphDTO getInvalidParagraphDTO() {
+        return ParagraphDTO.builder()
+                .name(null)
+                .description("Description test")
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationName("2").requirements(List.of()).build()))
                 .type(Type.STORY)
                 .build();
     }
@@ -63,37 +72,21 @@ public class StoryCreationControllerTest {
     @DisplayName("createParagraph should return bad request when a paragraph choice points to itself")
     void shouldReturnBadRequestWhenParagraphChoicePointsToItself()  throws Exception {
         ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber("1").build()))
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationName("1").build()))
                 .build();
 
         mockMvc.perform(post(this.API_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isInternalServerError());
+        ).andExpect(status().isBadRequest());
 
         verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
     }
 
     @Test
-    @DisplayName("createParagraph should return unprocessable entity when data is invalid")
-    void shouldReturnUnprocessableEntityWhenDataIsInvalid() throws Exception {
+    @DisplayName("createParagraph should return bad request when data is invalid")
+    void shouldReturnBadRequestWhenDataIsInvalid() throws Exception {
         ParagraphDTO paragraphDTO = getInvalidParagraphDTO();
-
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isUnprocessableContent());
-
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
-    }
-
-    @Test
-    @DisplayName("createParagraph should return bad request when a paragraph choice points to itself")
-    void shouldReturnBadRequestWhenParagraphChoicePointsToItself()  throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber("1").build()))
-                .build();
-
 
         mockMvc.perform(post(this.API_URL)
                 .contentType(MediaType.APPLICATION_JSON)

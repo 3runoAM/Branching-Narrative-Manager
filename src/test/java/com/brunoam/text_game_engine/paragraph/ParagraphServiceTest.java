@@ -30,9 +30,9 @@ class ParagraphServiceTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
-                .number("1")
+                .name("1")
                 .description("Description test")
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber("2").build()))
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationName("2").build()))
                 .type(Type.STORY)
                 .build();
     }
@@ -44,7 +44,8 @@ class ParagraphServiceTest {
                         new Choice(
                                 UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"),
                                 "Test CHOICE",
-                                "2")
+                                "2",
+                                List.of())
                 ),
                 Type.STORY);
     }
@@ -54,7 +55,7 @@ class ParagraphServiceTest {
     void createParagraphShouldCreateParagraph() {
         ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByNumber(paragraphDTO.number())).thenReturn(false);
+        when(paragraphRepository.existsByName(paragraphDTO.name())).thenReturn(false);
         when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(getValidParagraph());
 
         paragraphService.createParagraph(paragraphDTO);
@@ -67,11 +68,11 @@ class ParagraphServiceTest {
     void shouldThrowExceptionWhenParagraphAlreadyExists() {
         ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByNumber(paragraphDTO.number())).thenReturn(true);
+        when(paragraphRepository.existsByName(paragraphDTO.name())).thenReturn(true);
 
         var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
 
-        assertEquals("Paragraph with number " + paragraphDTO.number() + " already exists", exception.getMessage());
+        assertEquals("Paragraph with name " + paragraphDTO.name() + " already exists", exception.getMessage());
         verify(paragraphRepository, never()).save(any(Paragraph.class));
     }
 }

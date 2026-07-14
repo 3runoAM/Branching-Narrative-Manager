@@ -6,8 +6,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -18,19 +16,19 @@ class ParagraphService {
 
     @Transactional
     public void createParagraph(ParagraphDTO paragraphDTO) {
-        log.info("Creating paragraph with number: {}", paragraphDTO.name());
+        log.info("Creating paragraph with name: {}", paragraphDTO.name());
 
         validateAlreadyExistentParagraph(paragraphDTO);
 
         Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
         paragraphRepository.save(paragraph);
 
-        log.info("Paragraph with number: {} created successfully.", paragraphDTO.name());
+        log.info("Paragraph with name: {} created successfully.", paragraphDTO.name());
     }
 
     private void validateAlreadyExistentParagraph(ParagraphDTO paragraphDTO) {
         if (paragraphRepository.existsByName(paragraphDTO.name())) {
-            throw new IllegalArgumentException("Paragraph with number " + paragraphDTO.name() + " already exists");
+            throw new IllegalArgumentException("Paragraph with name " + paragraphDTO.name() + " already exists");
         }
     }
 }
