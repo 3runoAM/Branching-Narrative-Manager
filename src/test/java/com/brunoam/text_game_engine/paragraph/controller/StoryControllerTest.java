@@ -77,6 +77,35 @@ public class StoryControllerTest {
     }
 
     @Test
+    @DisplayName("createParagraph should return unprocessable entity when data is invalid")
+    void shouldReturnUnprocessableEntityWhenDataIsInvalid() throws Exception {
+        ParagraphDTO paragraphDTO = getInvalidParagraphDTO();
+
+        mockMvc.perform(post(this.API_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(paragraphDTO))
+        ).andExpect(status().isUnprocessableContent());
+
+        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+    }
+
+    @Test
+    @DisplayName("createParagraph should return bad request when a paragraph choice points to itself")
+    void shouldReturnBadRequestWhenParagraphChoicePointsToItself()  throws Exception {
+        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber("1").build()))
+                .build();
+
+
+        mockMvc.perform(post(this.API_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(paragraphDTO))
+        ).andExpect(status().isBadRequest());
+
+        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+    }
+
+    @Test
     @DisplayName("createParagraph should return bad request when a NO_RETURN typed paragraph has choices")
     void shouldReturnBadRequestWhenNoReturnTypeHasChoices()  throws Exception {
         ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
@@ -86,7 +115,22 @@ public class StoryControllerTest {
         mockMvc.perform(post(this.API_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isInternalServerError());
+        ).andExpect(status().isBadRequest());
+
+        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+    }
+
+    @Test
+    @DisplayName("createParagraph should return bad request when a non NO_RETURN typed paragraph has no choices")
+    void shouldReturnBadRequestWhenNonNoReturnTypeHasNoChoices()  throws Exception {
+        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                .choices(List.of())
+                .build();
+
+        mockMvc.perform(post(this.API_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(paragraphDTO))
+        ).andExpect(status().isBadRequest());
 
         verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
     }
