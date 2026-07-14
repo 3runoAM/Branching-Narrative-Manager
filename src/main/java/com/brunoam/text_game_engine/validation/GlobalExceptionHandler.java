@@ -1,19 +1,44 @@
 package com.brunoam.text_game_engine.validation;
 
+import jakarta.validation.ValidationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException ex) {
+        log.error("Global Error: {}", ex.getMessage());
+
         return new ResponseEntity<>("Global Error: " + ex.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidationException(MethodArgumentNotValidException ex) {
+        StringBuilder messageBuilder = new StringBuilder();
+        for (var message : ex.getDetailMessageArguments()) messageBuilder.append(message);
+
+        log.error("Validation Error: {}", messageBuilder);
+
+        return new ResponseEntity<>("Invalid Argument Error: " + messageBuilder, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<String> handleValidationException(ValidationException ex) {
+        log.error("Validation Error: {}", ex.getMessage());
+
+        return new ResponseEntity<>("Verify your request for one or more of the following issues: [Incorrect data types, Missing required fields, Format violations]", HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGeneralException(Exception ex) {
-        return new ResponseEntity<>("An unexpected error occurred", HttpStatus.INTERNAL_SERVER_ERROR);
+        log.error("Unexpected Error: {}", ex.getMessage());
+
+        return new ResponseEntity<>("An unexpected error occurred: " + ex.getClass().getName(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
