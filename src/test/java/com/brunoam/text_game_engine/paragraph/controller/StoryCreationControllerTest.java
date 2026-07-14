@@ -125,4 +125,23 @@ public class StoryCreationControllerTest {
 
         verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
     }
+
+    @Test
+    @DisplayName("createParagraph should return bad request when a paragraph has choices that point to the same destination")
+    void shouldReturnBadRequestWhenParagraphHasChoicesThatPointToTheSameDestination()  throws Exception {
+        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                .choices(List.of(
+                        ChoiceDTO.builder().description("Test CHOICE 2").destinationName("2").build(),
+                        ChoiceDTO.builder().description("Test CHOICE 2").destinationName("2").build()
+                ))
+                .build();
+
+
+        mockMvc.perform(post(this.API_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(paragraphDTO))
+        ).andExpect(status().isBadRequest());
+
+        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+    }
 }
