@@ -8,6 +8,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -20,12 +23,15 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<String> handleValidationException(MethodArgumentNotValidException ex) {
-        StringBuilder messageBuilder = new StringBuilder();
-        for (var message : ex.getDetailMessageArguments()) messageBuilder.append(message);
+        Map<String, String> errors = new HashMap<>();
 
-        log.error("Validation Error: {}", messageBuilder);
+        ex.getBindingResult().getFieldErrors().forEach(error -> {
+            String nomeDoCampo = error.getField();
+            String mensagemDeErro = error.getDefaultMessage();
+            errors.put(nomeDoCampo, mensagemDeErro);
+        });
 
-        return new ResponseEntity<>("Invalid Argument Error: " + messageBuilder, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.badRequest().body(errors.toString());
     }
 
     @ExceptionHandler(ValidationException.class)

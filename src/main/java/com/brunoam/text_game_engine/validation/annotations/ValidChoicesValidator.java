@@ -1,36 +1,58 @@
 package com.brunoam.text_game_engine.validation.annotations;
 
 import com.brunoam.text_game_engine.paragraph.Type;
+import com.brunoam.text_game_engine.paragraph.dto.ChoiceDTO;
 import com.brunoam.text_game_engine.paragraph.dto.ParagraphDTO;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ValidChoicesValidator implements ConstraintValidator<ValidChoices, ParagraphDTO> {
     @Override
     public boolean isValid(ParagraphDTO dto, ConstraintValidatorContext context) {
         if (dto == null) return true;
 
-        if (dto.choices().stream().anyMatch(choice -> choice.destinationNumber().equals(dto.number()))) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("Paragraph number " + dto.number() + " has at least one choice that point to itself")
-                    .addConstraintViolation();
-            return false;
-        }
+        AtomicBoolean isValid = new AtomicBoolean(true);
+        context.disableDefaultConstraintViolation();
+
+        dto.choices().stream()
+                .filter(choice -> choice.destinationName().equals(dto.name())).findFirst()
+                .ifPresent(choice -> {
+                    context.buildConstraintViolationWithTemplate("Paragraph named %s has a choice that point to itself:\nChoice{\n\tdestinationName:%s;\n\tdescription:%s\n}".formatted(dto.name(), choice.destinationName(), choice.description()))
+                            .addPropertyNode("choices")
+                            .addConstraintViolation();
+                    isValid.set(false);
+                });
+
+        dto.choices().stream()
+                .map(ChoiceDTO::destinationName)
+                .reduce((first, second) -> {
+                            if (first.equals(second)) {
+                                context.buildConstraintViolationWithTemplate("Paragraph named %s has choices that point to the same destination:\nChoice1{\n\tdestinationName:%s;\n}\nChoice2{\n\tdestinationName:%s;\n}".formatted(dto.name(), first, second))
+                                        .addPropertyNode("choices")
+                                        .addConstraintViolation();
+                                isValid.set(false);
+                            }
+                            return second;
+                        }
+                );
 
         if (dto.type() == Type.NO_RETURN && !dto.choices().isEmpty()) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("Paragraph number " + dto.number() + " of type NO_RETURN has choices, but is not supposed to")
+            context.buildConstraintViolationWithTemplate("Paragraph of type NO_RETURN shouldn't have choices")
+                    .addPropertyNode("choices")
                     .addConstraintViolation();
-            return false;
+
+            isValid.set(false);
         }
 
         if (!dto.type().equals(Type.NO_RETURN) && dto.choices().isEmpty()) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("Paragraph number " + dto.number() + " of type " + dto.type() + " should have at least one choice")
+            context.buildConstraintViolationWithTemplate("Paragraph of type " + dto.type() + " should have at least one choice")
+                    .addPropertyNode("choices")
                     .addConstraintViolation();
-            return false;
+            isValid.set(false);
         }
 
-        return true;
+        return isValid.get();
     }
 }

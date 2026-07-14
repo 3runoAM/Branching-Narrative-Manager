@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/storycreation")
 @RequiredArgsConstructor
-public class StoryController {
+public class StoryCreationController {
 
     private final ParagraphFacade paragraphFacade;
 

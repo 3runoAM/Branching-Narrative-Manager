@@ -1,8 +1,10 @@
 package com.brunoam.text_game_engine.paragraph;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,21 +16,21 @@ import java.util.UUID;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Paragraph {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    @EqualsAndHashCode.Include
     private UUID id;
 
     @NotBlank
     @Column(unique = true)
-    private String number;
+    private String name;
 
     @NotBlank
     private String description;
 
     @NotNull
+    @Size(max = 4)
+    @JoinColumn(name = "paragraph_id")
     @OneToMany(cascade = CascadeType.ALL)
     private List<Choice> choices;
 

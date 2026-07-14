@@ -18,19 +18,19 @@ class ParagraphService {
 
     @Transactional
     public void createParagraph(ParagraphDTO paragraphDTO) {
-        log.info("Creating paragraph with number: {}", paragraphDTO.number());
+        log.info("Creating paragraph with number: {}", paragraphDTO.name());
 
         validateAlreadyExistentParagraph(paragraphDTO);
 
         Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
         paragraphRepository.save(paragraph);
 
-        log.info("Paragraph with number: {} created successfully.", paragraphDTO.number());
+        log.info("Paragraph with number: {} created successfully.", paragraphDTO.name());
     }
 
     private void validateAlreadyExistentParagraph(ParagraphDTO paragraphDTO) {
-        if (paragraphRepository.existsByNumber(paragraphDTO.number())) {
-            throw new IllegalArgumentException("Paragraph with number " + paragraphDTO.number() + " already exists");
+        if (paragraphRepository.existsByName(paragraphDTO.name())) {
+            throw new IllegalArgumentException("Paragraph with number " + paragraphDTO.name() + " already exists");
         }
     }
 }

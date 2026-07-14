@@ -7,5 +7,5 @@ import java.util.UUID;
 
 
 public interface ParagraphRepository extends JpaRepository<Paragraph, UUID> {
-    boolean existsByNumber(String number);
+    boolean existsByName(String name);
 }
