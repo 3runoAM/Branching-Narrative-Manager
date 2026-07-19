@@ -1,4 +1,4 @@
-package com.brunoam.text_game_engine.validation;
+package com.brunoam.text_game_engine.exception;
 
 import jakarta.validation.ValidationException;
 import lombok.extern.slf4j.Slf4j;
