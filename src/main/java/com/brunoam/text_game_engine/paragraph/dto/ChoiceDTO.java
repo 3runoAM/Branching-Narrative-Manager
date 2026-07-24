@@ -1,7 +1,6 @@
 package com.brunoam.text_game_engine.paragraph.dto;
 
 import com.brunoam.text_game_engine.validation.annotations.ValidRequirements;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
