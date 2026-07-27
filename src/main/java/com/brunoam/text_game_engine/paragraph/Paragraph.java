@@ -21,7 +21,7 @@ public class Paragraph {
 
     @NotBlank
     @Column(unique = true)
-    private String name;
+    private String title;
 
     @NotBlank
     private String description;

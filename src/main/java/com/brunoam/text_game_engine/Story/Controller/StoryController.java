@@ -1,0 +1,39 @@
+package com.brunoam.text_game_engine.Story.Controller;
+
+import com.brunoam.text_game_engine.Story.DTO.CreateStoryDTO;
+import com.brunoam.text_game_engine.Story.DTO.MinimalStoryDTO;
+import com.brunoam.text_game_engine.Story.Story;
+import com.brunoam.text_game_engine.Story.StoryFacade;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/storycreation")
+public class StoryCreationController {
+
+    private StoryFacade storyFacade;
+
+    @PostMapping
+    public ResponseEntity<String> createStory(@Valid @RequestBody CreateStoryDTO storyDTO) {
+        log.info("Received request to create story with title: {}", storyDTO.title());
+
+        storyFacade.createStory(storyDTO);
+
+        return ResponseEntity.ok().build();
+    }
+
+
+    @GetMapping("/mystories")
+    public ResponseEntity<List<MinimalStoryDTO>> getStories() {
+        log.info("Received request to get the users stories");
+
+        List<MinimalStoryDTO> myStories = storyFacade.getStories();
+
+        return ResponseEntity.ok(List.of());
+    }
+}
