@@ -2,7 +2,6 @@ package com.brunoam.text_game_engine.Story.Controller;
 
 import com.brunoam.text_game_engine.Story.DTO.CreateStoryDTO;
 import com.brunoam.text_game_engine.Story.DTO.MinimalStoryDTO;
-import com.brunoam.text_game_engine.Story.Story;
 import com.brunoam.text_game_engine.Story.StoryFacade;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -13,8 +12,8 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@RequestMapping("/storycreation")
-public class StoryCreationController {
+@RequestMapping("/story")
+public class StoryController {
 
     private StoryFacade storyFacade;
 
