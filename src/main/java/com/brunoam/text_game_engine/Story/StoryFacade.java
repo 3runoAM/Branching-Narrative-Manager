@@ -11,7 +11,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StoryFacade {
 
-    private StoryService storyService;
+    private final StoryService storyService;
 
     public void createStory(CreateStoryDTO storyDTO) {
         storyService.createStory(storyDTO);
