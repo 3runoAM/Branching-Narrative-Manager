@@ -7,6 +7,7 @@ import com.brunoam.text_game_engine.paragraph.dto.ChoiceDTO;
 import com.brunoam.text_game_engine.paragraph.dto.ParagraphDTO;
 import com.brunoam.text_game_engine.paragraph.dto.RequirementDTO;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,111 +56,112 @@ public class ParagraphControllerTest {
                 .build();
     }
 
-    @Test
-    @DisplayName("Should return OK when creating a paragraph with valid data")
-    void createParagraphReturnsOkWhenDataIsValid() throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO();
+    @Nested
+    class createParagraph {
+        @Test
+        @DisplayName("Should return OK when creating a paragraph with valid data")
+        void createParagraphReturnsOkWhenDataIsValid() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isOk());
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isOk());
 
-        verify(paragraphFacade, times(1)).createParagraph(any(ParagraphDTO.class));
-    }
+            verify(paragraphFacade, times(1)).createParagraph(any(ParagraphDTO.class));
+        }
 
+        @Test
+        @DisplayName("createParagraph should return bad request when a paragraph choice points to itself")
+        void shouldReturnBadRequestWhenParagraphChoicePointsToItself() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                    .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationTitle("1").build()))
+                    .build();
 
-    @Test
-    @DisplayName("createParagraph should return bad request when a paragraph choice points to itself")
-    void shouldReturnBadRequestWhenParagraphChoicePointsToItself() throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationTitle("1").build()))
-                .build();
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isUnprocessableContent());
 
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isUnprocessableContent());
+            verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+        }
 
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
-    }
+        @Test
+        @DisplayName("createParagraph should return bad request when data is invalid")
+        void shouldReturnBadRequestWhenDataIsInvalid() throws Exception {
+            ParagraphDTO paragraphDTO = getInvalidParagraphDTO();
 
-    @Test
-    @DisplayName("createParagraph should return bad request when data is invalid")
-    void shouldReturnBadRequestWhenDataIsInvalid() throws Exception {
-        ParagraphDTO paragraphDTO = getInvalidParagraphDTO();
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isBadRequest());
 
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isBadRequest());
+            verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+        }
 
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
-    }
+        @Test
+        @DisplayName("createParagraph should return bad request when a NO_RETURN typed paragraph has choices")
+        void shouldReturnBadRequestWhenNoReturnTypeHasChoices() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                    .type(Type.NO_RETURN)
+                    .build();
 
-    @Test
-    @DisplayName("createParagraph should return bad request when a NO_RETURN typed paragraph has choices")
-    void shouldReturnBadRequestWhenNoReturnTypeHasChoices() throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .type(Type.NO_RETURN)
-                .build();
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isBadRequest());
 
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isBadRequest());
+            verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+        }
 
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
-    }
+        @Test
+        @DisplayName("createParagraph should return bad request when a non NO_RETURN typed paragraph has no choices")
+        void shouldReturnBadRequestWhenNonNoReturnTypeHasNoChoices() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                    .choices(List.of())
+                    .build();
 
-    @Test
-    @DisplayName("createParagraph should return bad request when a non NO_RETURN typed paragraph has no choices")
-    void shouldReturnBadRequestWhenNonNoReturnTypeHasNoChoices() throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of())
-                .build();
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isBadRequest());
 
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isBadRequest());
+            verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+        }
 
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
-    }
+        @Test
+        @DisplayName("createParagraph should return bad request when a paragraph has choices that point to the same destination")
+        void shouldReturnBadRequestWhenParagraphHasChoicesThatPointToTheSameDestination() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                    .choices(List.of(
+                            ChoiceDTO.builder().description("Test CHOICE 2").destinationTitle("2").build(),
+                            ChoiceDTO.builder().description("Test CHOICE 2").destinationTitle("2").build()
+                    ))
+                    .build();
 
-    @Test
-    @DisplayName("createParagraph should return bad request when a paragraph has choices that point to the same destination")
-    void shouldReturnBadRequestWhenParagraphHasChoicesThatPointToTheSameDestination() throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of(
-                        ChoiceDTO.builder().description("Test CHOICE 2").destinationTitle("2").build(),
-                        ChoiceDTO.builder().description("Test CHOICE 2").destinationTitle("2").build()
-                ))
-                .build();
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isUnprocessableContent());
 
+            verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+        }
 
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isUnprocessableContent());
+        @Test
+        @DisplayName("createParagraph should return bad request when a paragraph has choices that have the same requirement reference")
+        void shouldReturnBadRequestWhenParagraphHasChoicesThatHaveTheSameRequirementReference() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                    .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationTitle("1").requirements(
+                            List.of(RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build(),
+                                    RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build())).build()))
+                    .build();
 
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
-    }
+            mockMvc.perform(post(API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isBadRequest());
 
-    @Test
-    @DisplayName("createParagraph should return bad request when a paragraph has choices that have the same requirement reference")
-    void shouldReturnBadRequestWhenParagraphHasChoicesThatHaveTheSameRequirementReference() throws Exception {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationTitle("1").requirements(
-                        List.of(RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build(),
-                                RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build())).build()))
-                .build();
-
-        mockMvc.perform(post(this.API_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(paragraphDTO))
-        ).andExpect(status().isBadRequest());
-
-        verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+            verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
+        }
     }
 }
