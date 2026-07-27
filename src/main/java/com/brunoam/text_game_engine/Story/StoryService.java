@@ -2,12 +2,14 @@ package com.brunoam.text_game_engine.Story;
 
 import com.brunoam.text_game_engine.Story.DTO.CreateStoryDTO;
 import com.brunoam.text_game_engine.Story.DTO.MinimalStoryDTO;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -16,18 +18,34 @@ class StoryService {
 
     private final StoryRepository storyRepository;
 
+    private final StoryMapper storyMapper;
+
     public void createStory(CreateStoryDTO storyDTO) {
         log.info("Creating story with name: {}", storyDTO.title());
-
-
-
-        log.info("Story with name: {} created successfully.", storyDTO.title());
+        Optional.of(storyDTO)
+            .map(story -> {
+                var storyEntity = storyMapper.toEntity(storyDTO);
+                existsByIdAndTitle(null, storyEntity);
+                storyRepository.save(storyEntity);
+                return storyEntity;
+            }).orElseThrow(() -> {
+                throw new IllegalArgumentException("Invalid story data");
+            });
     }
 
     public List<MinimalStoryDTO> getStories() {
         log.info("Retrieving all stories from the database");
         return storyRepository.findAllByOrderByTitleAsc().stream()
-                .map(story -> new MinimalStoryDTO(story.getId(), story.getTitle()))
+                .map(storyMapper::toMinimalStoryDTO)
                 .toList();
+    }
+
+    private void existsByIdAndTitle(UUID storyId, Story story) {
+        storyRepository.getByIdAndTitle(storyId, story.getTitle())
+            .ifPresent(existingStory -> {
+                if (!Objects.equals(existingStory.getId(), storyId)){
+                    throw new IllegalArgumentException("A story with this title already exists");
+                }
+            });
     }
 }
