@@ -10,8 +10,8 @@ import java.util.List;
 @ValidRequirements
 @Builder(toBuilder = true)
 public record ChoiceDTO(
-        @NotBlank String title,
         @NotBlank String destinationTitle,
+        @NotBlank String description,
         @Size(max = 4) List<RequirementDTO> requirements
 ) {
 }

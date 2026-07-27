@@ -19,7 +19,7 @@ public class ValidChoicesValidator implements ConstraintValidator<ValidChoices, 
         dto.choices().stream()
                 .filter(choice -> choice.destinationTitle().equals(dto.title())).findFirst()
                 .ifPresent(choice -> {
-                    context.buildConstraintViolationWithTemplate("Paragraph named %s has a choice that point to itself:\nChoice{\n\tdestinationName:%s;\n\tdescription:%s\n}".formatted(dto.title(), choice.title(), choice.destinationTitle()))
+                    context.buildConstraintViolationWithTemplate("Paragraph entitled %s has a choice that point to itself:\nChoice{\n\tdestinationName:%s;\n\tdescription:%s\n}".formatted(dto.title(), choice.destinationTitle(), choice.description()))
                             .addPropertyNode("choices")
                             .addConstraintViolation();
                     isValid.set(false);
@@ -29,7 +29,7 @@ public class ValidChoicesValidator implements ConstraintValidator<ValidChoices, 
                 .map(ChoiceDTO::destinationTitle)
                 .reduce((first, second) -> {
                             if (first.equals(second)) {
-                                context.buildConstraintViolationWithTemplate("Paragraph named %s has choices that point to the same destination:\nChoice1{\n\tdestinationName:%s;\n}\nChoice2{\n\tdestinationName:%s;\n}".formatted(dto.title(), first, second))
+                                context.buildConstraintViolationWithTemplate("Paragraph entitled %s has choices that point to the same destination:\nChoice1{\n\tdestinationName:%s;\n}\nChoice2{\n\tdestinationName:%s;\n}".formatted(dto.title(), first, second))
                                         .addPropertyNode("choices")
                                         .addConstraintViolation();
                                 isValid.set(false);

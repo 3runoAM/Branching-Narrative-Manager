@@ -28,7 +28,7 @@ class ParagraphService {
 
     private void validateAlreadyExistentParagraph(ParagraphDTO paragraphDTO) {
         if (paragraphRepository.existsByTitle(paragraphDTO.title())) {
-            throw new IllegalArgumentException("Paragraph with name " + paragraphDTO.title() + " already exists");
+            throw new IllegalArgumentException("Paragraph entitled " + paragraphDTO.title() + " already exists");
         }
     }
 }

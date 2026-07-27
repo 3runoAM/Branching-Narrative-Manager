@@ -24,10 +24,10 @@ public class Choice {
     private UUID id;
 
     @NotBlank
-    private String title;
+    private String destinationTitle;
 
     @NotBlank
-    private String destinationTitle;
+    private String description;
 
     @NotNull
     @Size(max = 4)

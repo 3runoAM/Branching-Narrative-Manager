@@ -29,7 +29,7 @@ class ParagraphFacadeTest {
         return ParagraphDTO.builder()
                 .title("1")
                 .description("Description test")
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationName("2").build()))
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationTitle("2").build()))
                 .type(Type.STORY)
                 .build();
     }
