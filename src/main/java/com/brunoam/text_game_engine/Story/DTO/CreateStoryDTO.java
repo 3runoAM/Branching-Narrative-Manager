@@ -1,4 +1,4 @@
-package com.brunoam.text_game_engine.Story.DTO;
+package com.brunoam.text_game_engine.story.dto;
 
 import jakarta.validation.constraints.NotBlank;
 

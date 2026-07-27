@@ -1,4 +1,4 @@
-package com.brunoam.text_game_engine.Story;
+package com.brunoam.text_game_engine.story;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

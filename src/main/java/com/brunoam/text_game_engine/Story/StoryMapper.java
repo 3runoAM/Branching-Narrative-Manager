@@ -1,8 +1,8 @@
-package com.brunoam.text_game_engine.Story;
+package com.brunoam.text_game_engine.story;
 
 
-import com.brunoam.text_game_engine.Story.DTO.CreateStoryDTO;
-import com.brunoam.text_game_engine.Story.DTO.MinimalStoryDTO;
+import com.brunoam.text_game_engine.story.dto.CreateStoryDTO;
+import com.brunoam.text_game_engine.story.dto.MinimalStoryDTO;
 import com.brunoam.text_game_engine.paragraph.ChoiceMapper;
 import org.mapstruct.Mapper;
 
