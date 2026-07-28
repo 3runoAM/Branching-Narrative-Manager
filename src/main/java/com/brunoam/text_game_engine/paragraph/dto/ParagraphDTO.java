@@ -11,7 +11,7 @@ import java.util.List;
 @Builder(toBuilder = true)
 @ValidChoices
 public record ParagraphDTO(
-        @NotNull String title,
+        @NotNull Integer paragraphNumber,
         @NotNull String description,
         @NotNull Type type,
         @NotNull List<@Valid ChoiceDTO> choices
