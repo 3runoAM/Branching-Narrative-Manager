@@ -23,14 +23,20 @@ public class Choice {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
+    @NotNull
+    private Integer destinationNumber;
+
     @NotBlank
     private String description;
 
-    @NotBlank
-    private String destinationNumber;
+    private boolean isOrphan;
 
     @NotNull
     @Size(max = 4)
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Requirement> requirements;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "paragraph_id", nullable = false)
+    private Paragraph paragraph;
 }

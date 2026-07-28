@@ -17,19 +17,19 @@ public class ValidChoicesValidator implements ConstraintValidator<ValidChoices, 
         context.disableDefaultConstraintViolation();
 
         dto.choices().stream()
-                .filter(choice -> choice.destinationName().equals(dto.name())).findFirst()
+                .filter(choice -> choice.destinationNumber().equals(dto.paragraphNumber())).findFirst()
                 .ifPresent(choice -> {
-                    context.buildConstraintViolationWithTemplate("Paragraph named %s has a choice that point to itself:\nChoice{\n\tdestinationName:%s;\n\tdescription:%s\n}".formatted(dto.name(), choice.destinationName(), choice.description()))
+                    context.buildConstraintViolationWithTemplate("Paragraph entitled %s has a choice that point to itself:\nChoice{\n\tdestinationName:%s;\n\tdescription:%s\n}".formatted(dto.paragraphNumber(), choice.destinationNumber(), choice.description()))
                             .addPropertyNode("choices")
                             .addConstraintViolation();
                     isValid.set(false);
                 });
 
         dto.choices().stream()
-                .map(ChoiceDTO::destinationName)
+                .map(ChoiceDTO::destinationNumber)
                 .reduce((first, second) -> {
                             if (first.equals(second)) {
-                                context.buildConstraintViolationWithTemplate("Paragraph named %s has choices that point to the same destination:\nChoice1{\n\tdestinationName:%s;\n}\nChoice2{\n\tdestinationName:%s;\n}".formatted(dto.name(), first, second))
+                                context.buildConstraintViolationWithTemplate("Paragraph entitled %s has choices that point to the same destination:\nChoice1{\n\tdestinationName:%s;\n}\nChoice2{\n\tdestinationName:%s;\n}".formatted(dto.paragraphNumber(), first, second))
                                         .addPropertyNode("choices")
                                         .addConstraintViolation();
                                 isValid.set(false);

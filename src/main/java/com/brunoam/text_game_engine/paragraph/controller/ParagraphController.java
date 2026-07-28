@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/storycreation")
+@RequestMapping("/paragraph")
 @RequiredArgsConstructor
-public class StoryCreationController {
+public class ParagraphController {
 
     private final ParagraphFacade paragraphFacade;
 
-    @PostMapping("/paragraph")
+    @PostMapping
     public ResponseEntity<String> createParagraph(@Valid @RequestBody ParagraphDTO paragraphDTO) {
         paragraphFacade.createParagraph(paragraphDTO);
 
