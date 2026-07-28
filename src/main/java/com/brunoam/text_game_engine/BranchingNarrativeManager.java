@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class TextGameEngineApplication {
+public class BranchingNarrativeManager {
 
 	public static void main(String[] args) {
-		SpringApplication.run(TextGameEngineApplication.class, args);
+		SpringApplication.run(BranchingNarrativeManager.class, args);
 	}
 
 }
