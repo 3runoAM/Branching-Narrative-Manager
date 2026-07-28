@@ -27,9 +27,9 @@ class ParagraphFacadeTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
-                .title("1")
+                .paragraphNumber(1)
                 .description("Description test")
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationTitle("2").build()))
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber(2).build()))
                 .type(Type.STORY)
                 .build();
     }

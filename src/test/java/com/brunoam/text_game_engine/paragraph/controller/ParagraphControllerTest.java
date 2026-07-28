@@ -41,17 +41,17 @@ public class ParagraphControllerTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
-                .title("1")
+                .paragraphNumber(1)
                 .description("Description test")
                 .type(Type.STORY)
-                .choices(List.of(ChoiceDTO.builder().destinationTitle("2").description("Test CHOICE").requirements(List.of()).build())).build();
+                .choices(List.of(ChoiceDTO.builder().destinationNumber(2).description("Test CHOICE").requirements(List.of()).build())).build();
     }
 
     private ParagraphDTO getInvalidParagraphDTO() {
         return ParagraphDTO.builder()
-                .title(null)
+                .paragraphNumber(null)
                 .description("Description test")
-                .choices(List.of(ChoiceDTO.builder().destinationTitle("Test CHOICE").description("2").requirements(List.of()).build()))
+                .choices(List.of(ChoiceDTO.builder().destinationNumber(2).description("Test CHOICE").requirements(List.of()).build()))
                 .type(Type.STORY)
                 .build();
     }
@@ -75,7 +75,8 @@ public class ParagraphControllerTest {
         @DisplayName("createParagraph should return bad request when a paragraph choice points to itself")
         void shouldReturnBadRequestWhenParagraphChoicePointsToItself() throws Exception {
             ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                    .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationTitle("1").build()))
+                    .paragraphNumber(1)
+                    .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber(1).build()))
                     .build();
 
             mockMvc.perform(post(API_URL)
@@ -133,9 +134,10 @@ public class ParagraphControllerTest {
         @DisplayName("createParagraph should return bad request when a paragraph has choices that point to the same destination")
         void shouldReturnBadRequestWhenParagraphHasChoicesThatPointToTheSameDestination() throws Exception {
             ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
+                    .paragraphNumber(1)
                     .choices(List.of(
-                            ChoiceDTO.builder().description("Test CHOICE 2").destinationTitle("2").build(),
-                            ChoiceDTO.builder().description("Test CHOICE 2").destinationTitle("2").build()
+                            ChoiceDTO.builder().description("Test CHOICE 2").destinationNumber(2).build(),
+                            ChoiceDTO.builder().description("Test CHOICE 2").destinationNumber(2).build()
                     ))
                     .build();
 
@@ -151,7 +153,7 @@ public class ParagraphControllerTest {
         @DisplayName("createParagraph should return bad request when a paragraph has choices that have the same requirement reference")
         void shouldReturnBadRequestWhenParagraphHasChoicesThatHaveTheSameRequirementReference() throws Exception {
             ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
-                    .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationTitle("1").requirements(
+                    .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationNumber(1).requirements(
                             List.of(RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build(),
                                     RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build())).build()))
                     .build();

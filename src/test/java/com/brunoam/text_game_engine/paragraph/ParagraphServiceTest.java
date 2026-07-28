@@ -30,24 +30,28 @@ class ParagraphServiceTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
-                .title("1")
+                .paragraphNumber(1)
                 .description("Description test")
-                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationTitle("2").build()))
+                .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber(2).build()))
                 .type(Type.STORY)
                 .build();
     }
 
     private Paragraph getValidParagraph() {
-        return new Paragraph(UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade"),
-                "1", "Description test",
-                List.of(
-                        new Choice(
-                                UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"),
-                                "Test CHOICE",
-                                "2",
-                                List.of())
-                ),
-                Type.STORY);
+         var paragraph = new Paragraph();
+         paragraph.setId(UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade"));
+         paragraph.setParagraphNumber(1);
+         paragraph.setDescription("Description test");
+         paragraph.setType(Type.STORY);
+         var choice = new Choice();
+         choice.setId(UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"));
+         choice.setDestinationNumber(2);
+         choice.setDescription("Test CHOICE");
+         choice.setOrphan(false);
+         choice.setRequirements(List.of());
+         choice.setParagraph(paragraph);
+         paragraph.setChoices(List.of(choice));
+         return paragraph;
     }
 
     @Test
@@ -55,7 +59,7 @@ class ParagraphServiceTest {
     void createParagraphShouldCreateParagraph() {
         ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByTitle(paragraphDTO.title())).thenReturn(false);
+        when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(false);
         when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(getValidParagraph());
 
         paragraphService.createParagraph(paragraphDTO);
@@ -68,11 +72,11 @@ class ParagraphServiceTest {
     void shouldThrowExceptionWhenParagraphAlreadyExists() {
         ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByTitle(paragraphDTO.title())).thenReturn(true);
+        when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(true);
 
         var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
 
-        assertEquals("Paragraph entitled " + paragraphDTO.title() + " already exists", exception.getMessage());
+        assertEquals("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists", exception.getMessage());
         verify(paragraphRepository, never()).save(any(Paragraph.class));
     }
 }
