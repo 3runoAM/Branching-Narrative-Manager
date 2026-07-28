@@ -1,5 +1,7 @@
 package com.brunoam.text_game_engine.paragraph;
 
+import com.brunoam.text_game_engine.story.Story;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,18 +21,22 @@ public class Paragraph {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @NotBlank
+    @NotNull
     @Column(unique = true)
-    private String title;
+    private Integer paragraphNumber;
 
     @NotBlank
     private String description;
 
     @NotNull
     @Size(max = 4)
-    @JoinColumn(name = "paragraph_id")
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY, mappedBy = "paragraph")
     private List<Choice> choices;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "story_id", nullable = false)
+    private Story story;
 
     @NotNull
     @Enumerated(EnumType.STRING)

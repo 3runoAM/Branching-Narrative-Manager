@@ -27,8 +27,9 @@ public class Story {
     private String title;
 
     @NotBlank
-    private String plotSummary;
+    private String plot;
 
     @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "story_id")
     private List<Paragraph> paragraphs;
 }
