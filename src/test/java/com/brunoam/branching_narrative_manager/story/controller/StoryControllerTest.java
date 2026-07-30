@@ -133,7 +133,7 @@ public class StoryControllerTest {
         @Test
         @DisplayName("Should return ok when storyId is valid")
         void shouldReturnOk_WhenStoryIdIsValid() throws Exception {
-            UUID storyId = UUID.fromString("5f41bb96-250a-4a94-a94f-58d5bbba2ece");
+            UUID storyId = UUID.randomUUID();
 
             mockMvc.perform(get(API_URL + "/" + storyId)).andExpect(status().isOk());
 
