@@ -3,7 +3,6 @@ package com.brunoam.branching_narrative_manager.story;
 import com.brunoam.branching_narrative_manager.compartilhado.dto.SearchDTO;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,7 +11,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
