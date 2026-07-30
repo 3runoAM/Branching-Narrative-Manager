@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 class StoryService {
@@ -21,8 +20,7 @@ class StoryService {
     private final StoryMapper storyMapper;
 
     public void createStory(CreateStoryDTO storyDTO) {
-        log.info("Creating story with name: {}", storyDTO.title());
-        Optional.of(storyDTO)
+        Optional.ofNullable(storyDTO)
             .map(story -> {
                 var storyEntity = storyMapper.toEntity(storyDTO);
                 existsByIdAndTitle(null, storyEntity);
