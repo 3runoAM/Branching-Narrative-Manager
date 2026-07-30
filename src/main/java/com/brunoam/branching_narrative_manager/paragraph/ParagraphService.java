@@ -1,0 +1,34 @@
+package com.brunoam.branching_narrative_manager.paragraph;
+
+import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphDTO;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+class ParagraphService {
+    private final ParagraphRepository paragraphRepository;
+
+    private final ParagraphMapper paragraphMapper;
+
+    @Transactional
+    public void createParagraph(ParagraphDTO paragraphDTO) {
+        log.info("Creating paragraph with name: {}", paragraphDTO.paragraphNumber());
+
+        validateAlreadyExistentParagraph(paragraphDTO);
+
+        Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
+        paragraphRepository.save(paragraph);
+
+        log.info("Paragraph with name: {} created successfully.", paragraphDTO.paragraphNumber());
+    }
+
+    private void validateAlreadyExistentParagraph(ParagraphDTO paragraphDTO) {
+        if (paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())) {
+            throw new IllegalArgumentException("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists");
+        }
+    }
+}

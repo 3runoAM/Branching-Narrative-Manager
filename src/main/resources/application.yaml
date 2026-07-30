@@ -19,8 +19,8 @@ spring:
     name: text-game-engine
   datasource:
     url: jdbc:postgresql://localhost:5432/gameEngine
-    username: ${TEXT_GAME_ENGINE_DB_USERNAME}
-    password: ${TEXT_GAME_ENGINE_DB_PASSWORD}
+    username: ${ENGINE_DB_USERNAME}
+    password: ${ENGINE_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     connection-timeout: 20000
     max-pool-size: 250
