@@ -16,16 +16,16 @@ server:
 
 spring:
   application:
-    name: text-game-engine
+    name: branching-narrative-manager
   datasource:
-    url: jdbc:postgresql://localhost:5432/gameEngine
+    url: jdbc:postgresql://localhost:5432/narrativemanager
     username: ${ENGINE_DB_USERNAME}
     password: ${ENGINE_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
-    connection-timeout: 20000
-    max-pool-size: 250
-    idle-timeout: 300000
-    min-idle: 5
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
 
 logging:
   level:
