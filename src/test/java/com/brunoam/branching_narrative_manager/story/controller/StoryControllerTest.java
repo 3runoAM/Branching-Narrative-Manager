@@ -1,6 +1,6 @@
 package com.brunoam.branching_narrative_manager.story.controller;
 
-import com.brunoam.branching_narrative_manager.compartilhado.dto.SearchDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import com.brunoam.branching_narrative_manager.story.StoryFacade;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
