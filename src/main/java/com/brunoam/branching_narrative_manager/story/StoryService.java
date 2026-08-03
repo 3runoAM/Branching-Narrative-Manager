@@ -1,9 +1,8 @@
 package com.brunoam.branching_narrative_manager.story;
 
-import com.brunoam.branching_narrative_manager.compartilhado.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.*;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

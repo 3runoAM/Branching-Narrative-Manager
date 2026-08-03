@@ -1,6 +1,6 @@
 package com.brunoam.branching_narrative_manager.story;
 
-import com.brunoam.branching_narrative_manager.compartilhado.dto.SearchDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,6 +54,6 @@ public class StoryFacadeTest {
 
         storyFacade.searchStories(search);
 
-        verify(storyService, times(1)).search(search.searchTerm(), search.pageNumber(), search.limite());
+        verify(storyService, times(1)).search(search.searchTerm(), search.pageNumber(), search.limit());
     }
 }

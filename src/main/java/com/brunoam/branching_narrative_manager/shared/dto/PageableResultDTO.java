@@ -1,4 +1,4 @@
-package com.brunoam.branching_narrative_manager.compartilhado.dto;
+package com.brunoam.branching_narrative_manager.shared.dto;
 
 public record PageableResultDTO<T>(
         T data,
