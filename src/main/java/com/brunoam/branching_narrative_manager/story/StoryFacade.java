@@ -1,7 +1,7 @@
 package com.brunoam.branching_narrative_manager.story;
 
-import com.brunoam.branching_narrative_manager.compartilhado.dto.SearchDTO;
-import com.brunoam.branching_narrative_manager.compartilhado.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -24,6 +24,6 @@ public class StoryFacade {
     }
 
     public PageableResultDTO<List<MinimalStoryDTO>> searchStories(SearchDTO searchDTO) {
-        return storyService.search(searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limite());
+        return storyService.search(searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
     }
 }
