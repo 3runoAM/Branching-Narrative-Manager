@@ -15,4 +15,6 @@ interface StoryRepository extends JpaRepository<Story, UUID>, StoryRepositoryCus
 
     @Query("SELECT COUNT(p) FROM Paragraph p WHERE p.story.id = :storyId")
     Long countParagraphsFromStoryById(UUID storyId);
+
+    Optional<Story> findByTitle(String title);
 }
