@@ -57,7 +57,7 @@ public class StoryServiceTest {
             Story storyEntity = getStoryEntity();
 
             when(storyMapper.toEntity(storyDTO)).thenReturn(storyEntity);
-            when(storyRepository.getByIdAndTitle(null, storyEntity.getTitle())).thenReturn(java.util.Optional.empty());
+            when(storyRepository.findByTitle(storyEntity.getTitle())).thenReturn(java.util.Optional.empty());
             when(storyRepository.save(any(Story.class))).thenReturn(storyEntity);
 
             storyService.createStory(storyDTO);
@@ -83,7 +83,7 @@ public class StoryServiceTest {
             Story storyEntity = getStoryEntity();
 
             when(storyMapper.toEntity(storyDTO)).thenReturn(storyEntity);
-            when(storyRepository.getByIdAndTitle(null, storyEntity.getTitle())).thenReturn(Optional.of(storyEntity));
+            when(storyRepository.findByTitle(storyEntity.getTitle())).thenReturn(Optional.of(storyEntity));
 
             var exception = assertThrows(IllegalArgumentException.class, () -> storyService.createStory(storyDTO));
 
