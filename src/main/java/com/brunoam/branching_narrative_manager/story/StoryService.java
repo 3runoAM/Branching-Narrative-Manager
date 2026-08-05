@@ -30,7 +30,7 @@ class StoryService {
             });
     }
 
-   public StoryDashboardDTO getStory(UUID storyId) {
+    public StoryDashboardDTO getStory(UUID storyId) {
         return Optional.ofNullable(storyId).map(id -> {
             Story story = storyRepository.findById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Story not found with id: " + id));
@@ -40,12 +40,12 @@ class StoryService {
         }).orElseThrow(() -> {
             throw new IllegalArgumentException("Story ID cannot be null");
         });
-   }
+    }
 
     private void existsByIdAndTitle(UUID storyId, Story story) {
-        storyRepository.getByIdAndTitle(storyId, story.getTitle())
+        storyRepository.findByTitle(story.getTitle())
             .ifPresent(existingStory -> {
-                if (!Objects.equals(existingStory.getId(), storyId)){
+                if (!Objects.equals(existingStory.getId(), storyId)) {
                     throw new IllegalArgumentException("A story with this title already exists");
                 }
             });
