@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.story;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 class StoryService {
 
@@ -42,16 +44,39 @@ class StoryService {
         });
     }
 
-    private void existsByIdAndTitle(UUID storyId, Story story) {
-        storyRepository.findByTitle(story.getTitle())
-            .ifPresent(existingStory -> {
-                if (!Objects.equals(existingStory.getId(), storyId)) {
-                    throw new IllegalArgumentException("A story with this title already exists");
-                }
+    public void updateStory(UpdateStoryDTO updateStoryDTO) {
+        Optional.ofNullable(updateStoryDTO)
+            .map(storyMapper::toEntity)
+            .map(story -> {
+                existsByIdAndTitle(story.getId(), story);
+                var storySaved = storyRepository.save(story);
+                log.info("Story updated with id: " + storySaved.getId());
+                return story;
+            }).orElseThrow(() -> {
+                throw new IllegalArgumentException("Invalid story data");
             });
     }
 
     public PageableResultDTO<List<MinimalStoryDTO>> search(String searchTerm, Integer pageNumber, Integer limit) {
         return storyRepository.searchStories(searchTerm, pageNumber, limit);
+    }
+
+    public MinimalStoryDTO getMinimalStory(UUID storyId) {
+        return Optional.ofNullable(storyId).map(id -> {
+            Story story = storyRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Story not found with id: " + id));
+            return storyMapper.toMinimalStoryDTO(story);
+        }).orElseThrow(() -> {
+            throw new IllegalArgumentException("Story ID cannot be null");
+        });
+    }
+
+    private void existsByIdAndTitle(UUID storyId, Story story) {
+        storyRepository.findByTitle(story.getTitle())
+                .ifPresent(existingStory -> {
+                    if (!Objects.equals(existingStory.getId(), storyId)) {
+                        throw new IllegalArgumentException("A story with this title already exists");
+                    }
+                });
     }
 }
