@@ -6,11 +6,13 @@ import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
 import com.brunoam.branching_narrative_manager.story.dto.MinimalStoryDTO;
 import com.brunoam.branching_narrative_manager.story.StoryFacade;
 import com.brunoam.branching_narrative_manager.story.dto.StoryDashboardDTO;
+import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ser.jdk.UUIDSerializer;
 
 import java.util.List;
 import java.util.UUID;
@@ -48,5 +50,25 @@ public class StoryController {
         StoryDashboardDTO dashboard = storyFacade.getStory(storyId);
 
         return ResponseEntity.ok(dashboard);
+    }
+
+    @GetMapping("/minimal/{storyId}")
+    public ResponseEntity<MinimalStoryDTO> getMinimalStory(@PathVariable UUID storyId) {
+        log.info("Received request to get minimal story with ID: {}", storyId);
+
+        MinimalStoryDTO story = storyFacade.getMinimalStory(storyId);
+
+        return ResponseEntity.ok(story);
+    }
+
+    @PutMapping("/{storyId}")
+    public ResponseEntity<String> updateStory(@PathVariable UUID storyId, @RequestBody UpdateStoryDTO updateStoryDTO) {
+        log.info("Received request to update story with ID: {}", updateStoryDTO.id());
+
+        updateStoryDTO = updateStoryDTO.toBuilder().id(storyId).build();
+
+        storyFacade.updateStory(updateStoryDTO);
+
+        return ResponseEntity.ok().build();
     }
 }
