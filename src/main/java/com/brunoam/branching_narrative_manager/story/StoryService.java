@@ -32,6 +32,10 @@ class StoryService {
             });
     }
 
+    public PageableResultDTO<List<MinimalStoryDTO>> search(String searchTerm, Integer pageNumber, Integer limit) {
+        return storyRepository.searchStories(searchTerm, pageNumber, limit);
+    }
+
     public StoryDashboardDTO getStory(UUID storyId) {
         return Optional.ofNullable(storyId).map(id -> {
             Story story = storyRepository.findById(id)
@@ -44,23 +48,6 @@ class StoryService {
         });
     }
 
-    public void updateStory(UpdateStoryDTO updateStoryDTO) {
-        Optional.ofNullable(updateStoryDTO)
-            .map(storyMapper::toEntity)
-            .map(story -> {
-                existsByIdAndTitle(story.getId(), story);
-                var storySaved = storyRepository.save(story);
-                log.info("Story updated with id: " + storySaved.getId());
-                return story;
-            }).orElseThrow(() -> {
-                throw new IllegalArgumentException("Invalid story data");
-            });
-    }
-
-    public PageableResultDTO<List<MinimalStoryDTO>> search(String searchTerm, Integer pageNumber, Integer limit) {
-        return storyRepository.searchStories(searchTerm, pageNumber, limit);
-    }
-
     public MinimalStoryDTO getMinimalStory(UUID storyId) {
         return Optional.ofNullable(storyId).map(id -> {
             Story story = storyRepository.findById(id)
@@ -71,12 +58,36 @@ class StoryService {
         });
     }
 
-    private void existsByIdAndTitle(UUID storyId, Story story) {
-        storyRepository.findByTitle(story.getTitle())
-                .ifPresent(existingStory -> {
-                    if (!Objects.equals(existingStory.getId(), storyId)) {
-                        throw new IllegalArgumentException("A story with this title already exists");
-                    }
+    public void updateStory(UpdateStoryDTO updateStoryDTO) {
+        Optional.ofNullable(updateStoryDTO)
+                .map(storyMapper::toEntity)
+                .map(story -> {
+                    existsByIdAndTitle(story.getId(), story);
+                    var storySaved = storyRepository.save(story);
+                    log.info("Story updated with id: " + storySaved.getId());
+                    return story;
+                }).orElseThrow(() -> {
+                    throw new IllegalArgumentException("Invalid story data");
                 });
     }
+
+    public void deleteStory(UUID storyId) {
+        Optional.ofNullable(storyId).map(id -> {
+            storyRepository.deleteById(id);
+            log.info("Story deleted with id: " + id);
+            return id;
+        }).orElseThrow(() -> {
+            throw new IllegalArgumentException("Story ID cannot be null");
+        });
+    }
+
+    private void existsByIdAndTitle(UUID storyId, Story story) {
+        storyRepository.findByTitle(story.getTitle())
+            .ifPresent(existingStory -> {
+                if (!Objects.equals(existingStory.getId(), storyId)) {
+                    throw new IllegalArgumentException("A story with this title already exists");
+                }
+            });
+    }
+
 }
