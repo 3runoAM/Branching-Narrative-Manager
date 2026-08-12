@@ -6,6 +6,7 @@ import com.brunoam.branching_narrative_manager.story.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
@@ -21,19 +22,23 @@ public class StoryFacade {
         storyService.createStory(storyDTO);
     }
 
+    public PageableResultDTO<List<MinimalStoryDTO>> searchStories(SearchDTO searchDTO) {
+        return storyService.search(searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
+    }
+
     public StoryDashboardDTO getStory(UUID storyId) {
         return storyService.getStory(storyId);
     }
 
-    public PageableResultDTO<List<MinimalStoryDTO>> searchStories(SearchDTO searchDTO) {
-        return storyService.search(searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
+    public MinimalStoryDTO getMinimalStory(UUID storyId) {
+        return storyService.getMinimalStory(storyId);
     }
 
     public void updateStory(UpdateStoryDTO updateStoryDTO) {
         storyService.updateStory(updateStoryDTO);
     }
 
-    public MinimalStoryDTO getMinimalStory(UUID storyId) {
-        return storyService.getMinimalStory(storyId);
+    public void deleteStory(UUID storyId) {
+        storyService.deleteStory(storyId);
     }
 }
