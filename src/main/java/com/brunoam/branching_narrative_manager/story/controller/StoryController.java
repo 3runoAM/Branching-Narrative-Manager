@@ -71,4 +71,13 @@ public class StoryController {
 
         return ResponseEntity.ok().build();
     }
+
+    @DeleteMapping("/{storyId}")
+    public ResponseEntity<String> deleteStory(@PathVariable UUID storyId) {
+        log.info("Received request to delete story with ID: {}", storyId);
+
+        storyFacade.deleteStory(storyId);
+
+        return ResponseEntity.ok().build();
+    }
 }
