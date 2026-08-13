@@ -2,6 +2,7 @@ package com.brunoam.branching_narrative_manager.story;
 
 import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
+import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,5 +56,36 @@ public class StoryFacadeTest {
         storyFacade.searchStories(search);
 
         verify(storyService, times(1)).search(search.searchTerm(), search.pageNumber(), search.limit());
+    }
+
+    @Test
+    @DisplayName("Should call StoryService when getting a minimal story by ID")
+    void shouldCallStoryServiceWhenGettingMinimalStoryById() {
+        UUID storyId = UUID.randomUUID();
+
+        var result = storyFacade.getMinimalStory(storyId);
+
+        verify(storyService, times(1)).getMinimalStory(storyId);
+    }
+
+    @Test
+    @DisplayName("Should call StoryService when updating a story")
+    void shouldCallStoryServiceWhenUpdatingStory() {
+        UUID storyId = UUID.randomUUID();
+        UpdateStoryDTO storyUpdate = new UpdateStoryDTO(storyId, "Updated Title", "Updated Plot Summary");
+
+        storyFacade.updateStory(storyUpdate);
+
+        verify(storyService, times(1)).updateStory(storyUpdate);
+    }
+
+    @Test
+    @DisplayName("Should call StoryService when deleting a story by ID")
+    void shouldCallStoryServiceWhenDeletingStoryById() {
+        UUID storyId = UUID.randomUUID();
+
+        storyFacade.deleteStory(storyId);
+
+        verify(storyService, times(1)).deleteStory(storyId);
     }
 }
