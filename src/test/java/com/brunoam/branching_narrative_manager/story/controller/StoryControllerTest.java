@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.story.controller;
 import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import com.brunoam.branching_narrative_manager.story.StoryFacade;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
+import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
 
 import org.junit.jupiter.api.Nested;
@@ -17,6 +18,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 
 import static org.mockito.Mockito.*;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -149,4 +153,90 @@ public class StoryControllerTest {
         }
     }
 
+    @Nested
+    class getMinimalStory {
+        @Test
+        @DisplayName("Should return ok when storyId is valid")
+        void shouldReturnOk_WhenStoryIdIsValid() throws Exception {
+            UUID storyId = UUID.randomUUID();
+
+            mockMvc.perform(get(API_URL + "/minimal/" + storyId)).andExpect(status().isOk());
+
+            verify(storyFacade, times(1)).getMinimalStory(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when storyId is invalid")
+        void shouldReturnBadRequest_WhenStoryIdIsNull() throws Exception {
+            mockMvc.perform(get(API_URL + "/minimal/{storyId}", "123456")).andExpect(status().isUnprocessableContent());
+
+            verify(storyFacade, never()).getMinimalStory(any());
+        }
+    }
+
+    @Nested
+    class updateStory {
+        @Test
+        @DisplayName("Should return ok when storyId is valid")
+        void shouldReturnOk_WhenStoryIdIsValid() throws Exception {
+            UUID storyId = UUID.randomUUID();
+            UpdateStoryDTO storyUpdate = new UpdateStoryDTO(storyId, "Updated Title", "Updated Plot Summary");
+
+            mockMvc.perform(put(API_URL + "/" + storyId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(storyUpdate))
+            ).andExpect(status().isOk());
+
+            verify(storyFacade, times(1)).updateStory(eq(storyUpdate));
+        }
+
+
+        @Test
+        @DisplayName("Should return unprocessable entity when storyId is invalid")
+        void shouldReturnBadRequest_WhenStoryIdIsNull() throws Exception {
+            UpdateStoryDTO storyUpdate = new UpdateStoryDTO(null, "Updated Title", "Updated Plot Summary");
+
+            mockMvc.perform(put(API_URL + "/{storyId}", "123456")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(storyUpdate))
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(storyFacade, never()).updateStory(storyUpdate);
+        }
+
+        @Test
+        @DisplayName("Should return bad request when data is invalid")
+        void shouldReturnBadRequest_WhenDataIsInvalid() throws Exception {
+            UUID storyId = UUID.randomUUID();
+            UpdateStoryDTO storyUpdate = new UpdateStoryDTO(storyId, "", "");
+
+            mockMvc.perform(put(API_URL + "/" + storyId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(storyUpdate))
+            ).andExpect(status().isBadRequest());
+
+            verify(storyFacade, never()).updateStory(storyUpdate);
+        }
+    }
+
+    @Nested
+    class deleteStory {
+        @Test
+        @DisplayName("Should return ok when storyId is valid")
+        void shouldReturnOk_WhenStoryIdIsValid() throws Exception {
+            UUID storyId = UUID.randomUUID();
+
+            mockMvc.perform(delete(API_URL + "/" + storyId)).andExpect(status().isOk());
+
+            verify(storyFacade, times(1)).deleteStory(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when storyId is invalid")
+        void shouldReturnBadRequest_WhenStoryIdIsNull() throws Exception {
+            mockMvc.perform(delete(API_URL + "/{storyId}", "123456")).andExpect(status().isUnprocessableContent());
+
+            verify(storyFacade, never()).deleteStory(any());
+        }
+    }
 }

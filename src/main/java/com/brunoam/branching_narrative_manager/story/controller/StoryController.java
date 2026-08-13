@@ -62,7 +62,7 @@ public class StoryController {
     }
 
     @PutMapping("/{storyId}")
-    public ResponseEntity<String> updateStory(@PathVariable UUID storyId, @RequestBody UpdateStoryDTO updateStoryDTO) {
+    public ResponseEntity<String> updateStory(@PathVariable UUID storyId, @RequestBody @Valid UpdateStoryDTO updateStoryDTO) {
         log.info("Received request to update story with ID: {}", updateStoryDTO.id());
 
         updateStoryDTO = updateStoryDTO.toBuilder().id(storyId).build();
