@@ -8,7 +8,7 @@ import com.brunoam.branching_narrative_manager.story.dto.StoryDashboardDTO;
 import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import org.mapstruct.Mapper;
 
-@Mapper(componentModel = "Spring", uses = {ChoiceMapper.class})
+@Mapper(componentModel = "spring")
 public interface StoryMapper {
 
     Story toEntity(CreateStoryDTO storyDTO);
