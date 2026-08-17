@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.story;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
 import com.brunoam.branching_narrative_manager.story.dto.MinimalStoryDTO;
+import com.brunoam.branching_narrative_manager.story.dto.StoryDashboardDTO;
 import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -103,6 +104,48 @@ public class StoryMapperTest {
             MinimalStoryDTO minimalStoryDTO = storyMapper.toMinimalStoryDTO(null);
 
             assertNull(minimalStoryDTO);
+        }
+    }
+
+    @Nested
+    class toDashBoardDTO {
+        @Test
+        @DisplayName("Should map Story entity to StoryDashboardDTO maintaining the same id, title and plot and setting the paragraphCount and orphanChoicesCount")
+        void shouldMapStoryEntityToStoryDashboardDTOMaintainingIdTitleAndPlot() {
+            Story story = getStory();
+            Integer paragraphCount = 5;
+            Integer orphanChoicesCount = 2;
+
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount);
+
+            assertEquals(story.getId(), dashboardDTO.id());
+            assertEquals(story.getTitle(), dashboardDTO.title());
+            assertEquals(story.getPlot(), dashboardDTO.plot());
+            assertEquals(paragraphCount, dashboardDTO.paragraphCount());
+            assertEquals(orphanChoicesCount, dashboardDTO.orphanChoicesCount());
+        }
+
+        @Test
+        @DisplayName("Should return null when mapping a null Story entity to StoryDashboardDTO")
+        void shouldReturnNullWhenMappingNullStoryEntityToStoryDashboardDTO() {
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO((Story) null, null, null);
+
+            assertNull(dashboardDTO);
+        }
+
+        @Test
+        @DisplayName("Should map null Story entity to StoryDashboardDTO with paragraphCount and orphanChoicesCount set")
+        void shouldMapNullStoryEntityToStoryDashboardDTOWithParagraphCountAndOrphanChoicesCount() {
+            Integer paragraphCount = 5;
+            Integer orphanChoicesCount = 2;
+
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(null, paragraphCount, orphanChoicesCount);
+
+            assertNull(dashboardDTO.id());
+            assertNull(dashboardDTO.title());
+            assertNull(dashboardDTO.plot());
+            assertEquals(paragraphCount, dashboardDTO.paragraphCount());
+            assertEquals(orphanChoicesCount, dashboardDTO.orphanChoicesCount());
         }
     }
 
