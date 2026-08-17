@@ -1,11 +1,15 @@
 package com.brunoam.branching_narrative_manager.story;
 
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
+import com.brunoam.branching_narrative_manager.story.dto.MinimalStoryDTO;
 import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -18,10 +22,19 @@ public class StoryMapperTest {
         return new CreateStoryDTO("Test Story", "This is a test plot for the story");
     }
 
-    private  UpdateStoryDTO getUpdateStoryDTO() {
+    private UpdateStoryDTO getUpdateStoryDTO() {
         return new UpdateStoryDTO(java.util.UUID.randomUUID(), "Updated Test Story", "This is an updated test plot for the story");
     }
 
+    private final String STORY_ID = "2c689f48-711f-49f8-bc24-f6a5490c3879";
+
+    private Story getStory() {
+        Story story = new Story();
+        story.setId(UUID.fromString(STORY_ID));
+        story.setTitle("Test Story");
+        story.setPlot("This is a test plot for the story");
+        return story;
+    }
 
     @Nested
     class createStoryDTOToStoryEntity {
@@ -47,7 +60,6 @@ public class StoryMapperTest {
         }
     }
 
-
     @Nested
     class updateStoryDTOToStoryEntity {
         @Test
@@ -69,6 +81,28 @@ public class StoryMapperTest {
             Story story = storyMapper.toEntity((UpdateStoryDTO) null);
 
             assertNull(story);
+        }
+    }
+
+    @Nested
+    class entityStoryToMinimalStoryDTO {
+        @Test
+        @DisplayName("Should map Story entity to MinimalStoryDTO maintaining the same id and title")
+        void shouldMapStoryEntityToMinimalStoryDTOMaintainingIdAndTitle() {
+            Story story = getStory();
+
+            MinimalStoryDTO minimalStoryDTO = storyMapper.toMinimalStoryDTO(story);
+
+            assertEquals(story.getId(), minimalStoryDTO.id());
+            assertEquals(story.getTitle(), minimalStoryDTO.title());
+        }
+
+        @Test
+        @DisplayName("Should return null when mapping a null Story entity to MinimalStoryDTO")
+        void shouldReturnNullWhenMappingNullStoryEntityToMinimalStoryDTO() {
+            MinimalStoryDTO minimalStoryDTO = storyMapper.toMinimalStoryDTO(null);
+
+            assertNull(minimalStoryDTO);
         }
     }
 
