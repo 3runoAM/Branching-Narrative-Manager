@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.story;
 
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
+import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,9 @@ public class StoryMapperTest {
         return new CreateStoryDTO("Test Story", "This is a test plot for the story");
     }
 
+    private  UpdateStoryDTO getUpdateStoryDTO() {
+        return new UpdateStoryDTO(java.util.UUID.randomUUID(), "Updated Test Story", "This is an updated test plot for the story");
+    }
 
 
     @Nested
@@ -43,5 +47,29 @@ public class StoryMapperTest {
         }
     }
 
+
+    @Nested
+    class updateStoryDTOToStoryEntity {
+        @Test
+        @DisplayName("Should map UpdateStoryDTO to Story entity maintaining the same id, title and plot and ignoring the paragraphs")
+        void shouldMapUpdateStoryDTOToStoryEntityMaintainingIdTitleAndPlot() {
+            UpdateStoryDTO dto = getUpdateStoryDTO();
+
+            Story story = storyMapper.toEntity(dto);
+
+            assertEquals(dto.id(), story.getId());
+            assertEquals(dto.title(), story.getTitle());
+            assertEquals(dto.plot(), story.getPlot());
+            assertNull(story.getParagraphs());
+        }
+
+        @Test
+        @DisplayName("Should return null when mapping a null UpdateStoryDTO to Story entity")
+        void shouldReturnNullWhenMappingNullUpdateStoryDTOToStoryEntity() {
+            Story story = storyMapper.toEntity((UpdateStoryDTO) null);
+
+            assertNull(story);
+        }
+    }
 
 }
