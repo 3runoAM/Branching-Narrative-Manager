@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.paragraph;
 import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
 import com.brunoam.branching_narrative_manager.story.Story;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -61,11 +62,13 @@ class ParagraphRepositoryTest {
     @Nested
     class ExistsByParagraphNumber {
         @Test
+        @DisplayName("Should return true when paragraph number exists")
         void shouldReturnTrueWhenParagraphNumberExists() {
             assertTrue(paragraphRepository.existsByParagraphNumber(1));
         }
 
         @Test
+        @DisplayName("Should return false when paragraph number does not exist")
         void shouldReturnFalseWhenParagraphNumberDoesNotExist() {
             assertFalse(paragraphRepository.existsByParagraphNumber(999));
         }
