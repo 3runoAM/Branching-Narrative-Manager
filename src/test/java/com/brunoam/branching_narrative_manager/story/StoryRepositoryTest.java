@@ -83,4 +83,18 @@ public class StoryRepositoryTest {
             assertTrue(foundStory.isEmpty());
         }
     }
+
+
+    @Nested
+    class countParagraphsFromStoryById {
+        @Test
+        @DisplayName("Should return the correct count of paragraphs for a given story")
+        void shouldReturnCorrectCountOfParagraphs() {
+            Story story = storyRepository.findByTitle("Test Story").orElseThrow();
+
+            Long paragraphCount = storyRepository.countParagraphsFromStoryById(story.getId());
+
+            assertEquals(1L, paragraphCount);
+        }
+    }
 }
