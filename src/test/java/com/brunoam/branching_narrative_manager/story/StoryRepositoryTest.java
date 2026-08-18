@@ -84,7 +84,6 @@ public class StoryRepositoryTest {
         }
     }
 
-
     @Nested
     class countParagraphsFromStoryById {
         @Test
@@ -95,6 +94,19 @@ public class StoryRepositoryTest {
             Long paragraphCount = storyRepository.countParagraphsFromStoryById(story.getId());
 
             assertEquals(1L, paragraphCount);
+        }
+    }
+
+    @Nested
+    class countOrphanChoicesByStoryId {
+        @Test
+        @DisplayName("Should return the correct count of orphan choices for a given story")
+        void shouldReturnCorrectCountOfOrphanChoices() {
+            Story story = storyRepository.findByTitle("Test Story").orElseThrow();
+
+            Long orphanChoiceCount = storyRepository.countOrphanChoicesByStoryId(story.getId());
+
+            assertEquals(2L, orphanChoiceCount);
         }
     }
 }
