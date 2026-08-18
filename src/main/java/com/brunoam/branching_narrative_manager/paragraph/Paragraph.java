@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -16,13 +17,22 @@ import java.util.UUID;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(
+        name = "paragraph",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "unique_paragraph_per_story",
+                        columnNames = {"story_id", "paragraph_number"}
+                )
+        }
+)
 public class Paragraph {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
     @NotNull
-    @Column(unique = true)
+    @Column(nullable = false)
     private Integer paragraphNumber;
 
     @NotBlank
