@@ -63,4 +63,24 @@ public class StoryRepositoryTest {
         entityManager.persistAndFlush(paragraph);
     }
 
+    @Nested
+    class FindByTitle {
+        @Test
+        @DisplayName("Should return a story when it exists")
+        void shouldReturnStoryWhenExists() {
+            Optional<Story> foundStory = storyRepository.findByTitle("Test Story");
+
+            assertTrue(foundStory.isPresent());
+            assertEquals("Test Story", foundStory.get().getTitle());
+            assertEquals("Test Story Plot", foundStory.get().getPlot());
+            assertEquals(1, foundStory.get().getParagraphs().size());
+        }
+
+        @Test
+        @DisplayName("Should return empty optional when story does not exist")
+        void shouldReturnEmptyOptionalWhenStoryDoesNotExist() {
+            Optional<Story> foundStory = storyRepository.findByTitle("Other story");
+            assertTrue(foundStory.isEmpty());
+        }
+    }
 }
