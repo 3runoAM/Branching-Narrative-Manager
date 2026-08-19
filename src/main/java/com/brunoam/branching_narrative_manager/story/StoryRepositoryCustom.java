@@ -6,5 +6,5 @@ import com.brunoam.branching_narrative_manager.story.dto.MinimalStoryDTO;
 import java.util.List;
 
 interface StoryRepositoryCustom {
-    PageableResultDTO<List<MinimalStoryDTO>> searchStories(String busca, Integer pagina, Integer limite);
+    PageableResultDTO<List<MinimalStoryDTO>> searchStories(String searchTerm, Integer pageNumber, Integer limit);
 }

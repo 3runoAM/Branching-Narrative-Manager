@@ -1,0 +1,119 @@
+package com.brunoam.branching_narrative_manager.story;
+
+import com.brunoam.branching_narrative_manager.paragraph.Choice;
+import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
+import com.brunoam.branching_narrative_manager.paragraph.Type;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
+import com.brunoam.branching_narrative_manager.story.dto.MinimalStoryDTO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+@DataJpaTest
+public class StoryRepositoryCustomTest {
+
+    @Autowired
+    private StoryRepositoryCustom storyRepository;
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @MockitoBean
+    private RepositoryUtils repositoryUtils;
+
+    @BeforeEach
+    void setUp() {
+        Story storyA = new Story();
+        storyA.setTitle("Test Story A");
+        storyA.setPlot("Test Story Plot B");
+        entityManager.persistAndFlush(storyA);
+
+        Paragraph paragraph1A = new Paragraph();
+        paragraph1A.setStory(storyA);
+        paragraph1A.setParagraphNumber(1);
+        paragraph1A.setDescription("Sample paragraph description for Story A");
+        Choice choice1 = new Choice();
+        choice1.setParagraph(paragraph1A);
+        choice1.setDestinationNumber(2);
+        choice1.setDescription("Choice 1 description for paragraph 1 of Story A");
+        choice1.setRequirements(List.of());
+        Choice choice2 = new Choice();
+        choice2.setParagraph(paragraph1A);
+        choice2.setDestinationNumber(3);
+        choice2.setDescription("Choice 2 description for paragraph 1 of Story A");
+        choice2.setRequirements(List.of());
+        paragraph1A.setChoices(List.of(choice1, choice2));
+        paragraph1A.setType(Type.STORY);
+        storyA.setParagraphs(List.of(paragraph1A));
+
+        entityManager.persistAndFlush(paragraph1A);
+
+        Story storyB = new Story();
+        storyB.setTitle("Test Story B");
+        storyB.setPlot("Test Story Plot B");
+        entityManager.persistAndFlush(storyB);
+
+        Paragraph paragraph1B = new Paragraph();
+        paragraph1B.setStory(storyB);
+        paragraph1B.setParagraphNumber(1);
+        paragraph1B.setDescription("Sample paragraph description for Story B");
+        Choice choice1B = new Choice();
+        choice1B.setParagraph(paragraph1B);
+        choice1B.setDestinationNumber(2);
+        choice1B.setDescription("Choice 1 description for paragraph 1 of Story B");
+        choice1B.setRequirements(List.of());
+        Choice choice2B = new Choice();
+        choice2B.setParagraph(paragraph1B);
+        choice2B.setDestinationNumber(3);
+        choice2B.setDescription("Choice 2 description for paragraph 1 of Story B");
+        choice2B.setRequirements(List.of());
+        paragraph1B.setChoices(List.of(choice1B, choice2B));
+        paragraph1B.setType(Type.STORY);
+
+        storyB.setParagraphs(List.of(paragraph1B));
+
+        entityManager.persistAndFlush(paragraph1B);
+    }
+
+    @Nested
+    class searchStoriesTests {
+        @Test
+        @DisplayName("Should return stories matching the search term")
+        void shouldReturnStoriesMatchingSearchTerm() {
+            when(repositoryUtils.formarLike("story")).thenReturn("%story%");
+            when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
+
+            PageableResultDTO<List<MinimalStoryDTO>> result = storyRepository.searchStories("Story", 1, 10);
+
+            assertEquals(2, result.elementCount());
+            assertEquals(2, result.data().size());
+            assertEquals("Test Story A", result.data().get(0).title());
+            assertEquals("Test Story B", result.data().get(1).title());
+
+        }
+
+        @Test
+        @DisplayName("Should return all stories when search term is empty")
+        void shouldReturnAllStoriesWhenSearchTermIsEmpty() {
+            PageableResultDTO<List<MinimalStoryDTO>> result = storyRepository.searchStories("", 0, 10);
+
+            assertEquals(2, result.elementCount());
+            assertEquals(2, result.data().size());
+            assertEquals("Test Story A", result.data().get(0).title());
+            assertEquals("Test Story B", result.data().get(1).title());
+        }
+    }
+}
