@@ -12,6 +12,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -24,12 +25,12 @@ public class ParagraphController {
 
 
     @PostMapping("/{storyId}")
-    public ResponseEntity<@NonNull PageableResultDTO<MinimalParagraphDTO>> searchParagraphsByStory(@PathVariable UUID storyId, @RequestBody ParagraphByStoryIdSearchDTO searchDTO) {
+    public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> searchParagraphsByStory(@PathVariable UUID storyId, @RequestBody ParagraphByStoryIdSearchDTO searchDTO) {
         log.info("Received request to get paragraphs for story with ID: {}", storyId);
 
         searchDTO = searchDTO.toBuilder().storyId(storyId).build();
 
-        PageableResultDTO<MinimalParagraphDTO> paragraphs = paragraphFacade.searchParagraphsByStory(searchDTO);
+        PageableResultDTO<List<MinimalParagraphDTO>> paragraphs = paragraphFacade.searchParagraphsByStory(searchDTO);
 
         return ResponseEntity.ok(paragraphs);
     }
