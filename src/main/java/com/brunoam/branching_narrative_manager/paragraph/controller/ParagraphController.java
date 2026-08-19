@@ -23,8 +23,7 @@ public class ParagraphController {
 
     private final ParagraphFacade paragraphFacade;
 
-
-    @PostMapping("/{storyId}")
+    @PostMapping("/{storyId}/all")
     public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> searchParagraphsByStory(@PathVariable UUID storyId, @RequestBody ParagraphByStoryIdSearchDTO searchDTO) {
         log.info("Received request to get paragraphs for story with ID: {}", storyId);
 
