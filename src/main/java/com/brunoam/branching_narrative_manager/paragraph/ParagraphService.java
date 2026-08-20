@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.paragraph;
 import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphDTO;
+import com.brunoam.branching_narrative_manager.paragraph.dto.ToWriteParagraphsDTOSSearch;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,10 @@ class ParagraphService {
 
     public PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(ParagraphByStoryIdSearchDTO searchDTO) {
         return paragraphRepository.searchParagraphsByStory(searchDTO.storyId(), searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
+    }
+
+    public PageableResultDTO<List<Integer>> toWriteParagraphsByStory(ToWriteParagraphsDTOSSearch searchDTO) {
+        return paragraphRepository.toWriteParagraphsByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
     }
 
     private void validateAlreadyExistentParagraph(ParagraphDTO paragraphDTO) {
