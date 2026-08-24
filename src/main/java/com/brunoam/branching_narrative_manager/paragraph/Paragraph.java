@@ -36,6 +36,7 @@ public class Paragraph {
     private Integer paragraphNumber;
 
     @NotBlank
+    @Column(columnDefinition = "TEXT", length = 2000)
     private String description;
 
     @NotNull
