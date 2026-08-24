@@ -29,8 +29,6 @@ public class Choice {
     @NotBlank
     private String description;
 
-    private boolean isOrphan;
-
     @NotNull
     @Size(max = 4)
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
