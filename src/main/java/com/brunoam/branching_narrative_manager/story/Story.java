@@ -1,9 +1,11 @@
+
 package com.brunoam.branching_narrative_manager.story;
 
 
 import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -28,10 +30,10 @@ public class Story {
     private String title;
 
     @NotBlank
-    @Column(columnDefinition = "TEXT")
+    @Size(max = 10000)
+    @Column(columnDefinition = "TEXT", length = 10000)
     private String plot;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "story_id")
+    @OneToMany(mappedBy = "story", cascade = CascadeType.ALL)
     private List<Paragraph> paragraphs;
 }
