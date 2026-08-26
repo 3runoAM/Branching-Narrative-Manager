@@ -45,7 +45,6 @@ class ParagraphServiceTest {
          choice.setId(UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"));
          choice.setDestinationNumber(2);
          choice.setDescription("Test CHOICE");
-         choice.setOrphan(false);
          choice.setRequirements(List.of());
          choice.setParagraph(paragraph);
          paragraph.setChoices(List.of(choice));

@@ -26,7 +26,6 @@ public class ChoiceMapperTest {
         choice.setId(UUID.fromString(ID_A));
         choice.setDestinationNumber(1);
         choice.setDescription("Test Choice");
-        choice.setOrphan(false);
 
         Requirement requirement = new Requirement();
         requirement.setId(UUID.fromString(ID_B));
