@@ -1,15 +1,11 @@
 package com.brunoam.branching_narrative_manager.paragraph.controller;
 
-import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
-import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphByStoryIdSearchDTO;
-import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphDTO;
+import com.brunoam.branching_narrative_manager.paragraph.dto.*;
 import com.brunoam.branching_narrative_manager.paragraph.ParagraphFacade;
-import com.brunoam.branching_narrative_manager.paragraph.dto.ToWriteParagraphsDTOSSearch;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,13 +31,13 @@ public class ParagraphController {
         return ResponseEntity.ok(paragraphs);
     }
 
-    @PostMapping("/{storyId}/to-write")
-    public ResponseEntity<PageableResultDTO<List<Integer>>> toWriteParagraphsByStory(@PathVariable UUID storyId, @RequestBody ToWriteParagraphsDTOSSearch searchDTO) {
+    @PostMapping("/{storyId}/orphan")
+    public ResponseEntity<PageableResultDTO<List<Integer>>> searchOrphanChoicesByStory(@PathVariable UUID storyId, @RequestBody OrphanChoicesByStorySearchDTO searchDTO) {
         log.info("Received request to write paragraphs for story with ID: {}", storyId);
 
         searchDTO = searchDTO.toBuilder().storyId(storyId).build();
 
-        PageableResultDTO<List<Integer>> paragraphs = paragraphFacade.toWriteParagraphsByStory(searchDTO);
+        PageableResultDTO<List<Integer>> paragraphs = paragraphFacade.orphanChoicesByStory(searchDTO);
 
         return ResponseEntity.ok(paragraphs);
     }
