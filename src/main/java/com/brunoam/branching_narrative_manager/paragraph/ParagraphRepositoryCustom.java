@@ -9,5 +9,5 @@ import java.util.UUID;
 public interface ParagraphRepositoryCustom {
     PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(UUID storyId, String searchTerm, Integer pageNumber, Integer limit);
 
-    PageableResultDTO<List<Integer>> toWriteParagraphsByStory(UUID storyId, Integer pageNumber, Integer limit);
+    PageableResultDTO<List<Integer>> orphanChoicesByStory(UUID storyId, Integer pageNumber, Integer limit);
 }

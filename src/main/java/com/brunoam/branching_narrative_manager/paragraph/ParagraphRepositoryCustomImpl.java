@@ -50,22 +50,21 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
     }
 
     @Override
-    public PageableResultDTO<List<Integer>> toWriteParagraphsByStory(UUID storyId, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<Integer>> orphanChoicesByStory(UUID storyId, Integer pageNumber, Integer limit) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Integer> criteriaQuery = criteriaBuilder.createQuery(Integer.class);
-        Root<Paragraph> paragraphEntity = criteriaQuery.from(Paragraph.class);
+
+        Root<Choice> choiceEntity = criteriaQuery.from(Choice.class);
         Subquery<Integer> subquery = criteriaQuery.subquery(Integer.class);
-        Join<Object, Object> choicesJoin = paragraphEntity.join("choices");
+        Root<Paragraph> paragraphEntity = subquery.from(Paragraph.class);
+
 
         subquery.select(paragraphEntity.get("paragraphNumber"))
                 .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
 
-        criteriaQuery.select(choicesJoin.get("destinationNumber"))
-                .distinct(true)
-                .where(criteriaBuilder.and(
-                    criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId),
-                    criteriaBuilder.not(choicesJoin.get("destinationNumber").in(subquery))
-                ));
+        subquery.select(paragraphEntity.get("paragraphNumber"));
+
+        criteriaQuery.select(choiceEntity.get("destinationNumber")).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
 
         List<Integer> results = entityManager.createQuery(criteriaQuery)
                 .setFirstResult(repositoryUtils.getOffset(pageNumber, limit))
