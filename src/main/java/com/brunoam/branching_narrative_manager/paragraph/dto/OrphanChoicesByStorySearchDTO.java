@@ -6,7 +6,7 @@ import lombok.Builder;
 import java.util.UUID;
 
 @Builder(toBuilder = true)
-public record ToWriteParagraphsDTOSSearch (
+public record OrphanChoicesByStorySearchDTO (
     @NotNull
     UUID storyId,
     Integer pageNumber,
