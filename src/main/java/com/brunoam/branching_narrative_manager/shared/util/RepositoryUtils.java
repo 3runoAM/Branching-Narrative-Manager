@@ -4,8 +4,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class RepositoryUtils {
-    public Integer getOffset(Integer pagina, Integer limite) {
-        return (pagina - 1) * limite;
+    public Integer getOffset(Integer page, Integer limit) {
+        return (page - 1) * limit;
     }
 
     public String formarLike(String valor) {

@@ -71,7 +71,7 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
                 .setMaxResults(limit)
                 .getResultList();
 
-        Long elementCount = countSearch(storyId, null);
+        Long elementCount = countOrphanChoices(storyId);
 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
     }
@@ -98,4 +98,17 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 
+    private Long countOrphanChoices(UUID storyId) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
+        Root<Choice> choiceEntity = countQuery.from(Choice.class);
+        Subquery<Integer> subquery = countQuery.subquery(Integer.class);
+        Root<Paragraph> paragraphEntity = subquery.from(Paragraph.class);
+
+        subquery.select(paragraphEntity.get("paragraphNumber"))
+                .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
+
+        countQuery.select(criteriaBuilder.count(choiceEntity)).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
+        return entityManager.createQuery(countQuery).getSingleResult();
+    }
 }
