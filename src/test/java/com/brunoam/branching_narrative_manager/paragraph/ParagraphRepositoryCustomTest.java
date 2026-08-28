@@ -16,9 +16,10 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 @DataJpaTest
-public class ParagraphRepositoryCustomImplTest {
+public class ParagraphRepositoryCustomTest {
 
     @Autowired
     private ParagraphRepositoryCustom paragraphRepository;
@@ -95,12 +96,54 @@ public class ParagraphRepositoryCustomImplTest {
             var storyIdsList = buildDataBase();
             var storyId = storyIdsList.get(0);
 
+            when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
+
             PageableResultDTO<List<MinimalParagraphDTO>> result = paragraphRepository.searchParagraphsByStory(storyId, "", 1, 10);
 
             assertEquals(1, result.elementCount());
             assertEquals(1, result.data().get(0).paragraphNumber());
             assertEquals(Type.valueOf("STORY"), result.data().get(0).type());
             assertFalse(result.data().isEmpty());
+        }
+
+        @Test
+        @DisplayName("Should return an empty pageable result when searching paragraphs by a non-existent story id")
+        void shouldReturnEmptyPageableResultWhenSearchingParagraphsByNonExistentStoryId() {
+            var nonExistentStoryId = UUID.randomUUID();
+
+            PageableResultDTO<List<MinimalParagraphDTO>> result = paragraphRepository.searchParagraphsByStory(nonExistentStoryId, "", 1, 10);
+
+            assertEquals(0, result.elementCount());
+            assertTrue(result.data().isEmpty());
+        }
+    }
+
+    @Nested
+    class searchOrphanChoicesByStory {
+        @Test
+        @DisplayName("Should return a pageable result of orphan choices when searching by an existent story id")
+        void shouldReturnPageableResultOfOrphanChoicesWhenSearchingByExistentStoryId() {
+            var storyIdsList = buildDataBase();
+            var storyId = storyIdsList.get(0);
+
+            when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
+
+            PageableResultDTO<List<Integer>> result = paragraphRepository.searchOrphanChoicesByStory(storyId, 1, 10);
+
+            assertEquals(4, result.elementCount());
+            assertTrue(result.data().contains(2));
+            assertTrue(result.data().contains(3));
+        }
+
+        @Test
+        @DisplayName("Should return an empty pageable result when searching orphan choices by a non-existent story id")
+        void shouldReturnEmptyPageableResultWhenSearchingOrphanChoicesByNonExistentStoryId() {
+            var nonExistentStoryId = UUID.randomUUID();
+
+            PageableResultDTO<List<Integer>> result = paragraphRepository.searchOrphanChoicesByStory(nonExistentStoryId, 1, 10);
+
+            assertEquals(0, result.elementCount());
+            assertTrue(result.data().isEmpty());
         }
     }
 }
