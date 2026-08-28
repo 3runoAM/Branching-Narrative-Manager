@@ -34,7 +34,7 @@ class ParagraphService {
     }
 
     public PageableResultDTO<List<Integer>> orphanChoicesByStory(OrphanChoicesByStorySearchDTO searchDTO) {
-        return paragraphRepository.orphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
+        return paragraphRepository.searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
     }
 
     private void validateAlreadyExistentParagraph(ParagraphDTO paragraphDTO) {

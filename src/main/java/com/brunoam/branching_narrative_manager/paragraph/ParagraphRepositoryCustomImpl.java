@@ -41,16 +41,19 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
                         .setFirstResult(repositoryUtils.getOffset(pageNumber, l))
                         .setMaxResults(l)
                         .getResultList())
-                .orElseGet(() -> entityManager.createQuery(criteriaQuery)
-                        .getResultList());
+                .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
 
         Long elementCount = countSearch(storyId, searchTerm);
 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
     }
 
+
+
+
+
     @Override
-    public PageableResultDTO<List<Integer>> orphanChoicesByStory(UUID storyId, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer pageNumber, Integer limit) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Integer> criteriaQuery = criteriaBuilder.createQuery(Integer.class);
 
