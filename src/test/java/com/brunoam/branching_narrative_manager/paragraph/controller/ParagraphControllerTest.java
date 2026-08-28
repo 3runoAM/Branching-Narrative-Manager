@@ -164,4 +164,74 @@ public class ParagraphControllerTest {
             verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
         }
     }
+
+    @Nested
+    class searchParagraphsByStory {
+        @Test
+        @DisplayName("Should return OK when searching paragraphs by story with valid data")
+        void searchParagraphsByStoryReturnsOkWhenDataIsValid() throws Exception {
+            mockMvc.perform(post(API_URL + "/{storyId}/all", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).searchParagraphsByStory(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when searching paragraphs by story with invalid UUID")
+        void searchParagraphsByStoryReturnsUnprocessableEntityWhenUUIDIsInvalid() throws Exception {
+            mockMvc.perform(post(API_URL + "/{storyId}/all", "invalid-uuid")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(paragraphFacade, times(0)).searchParagraphsByStory(any());
+        }
+
+        @Test
+        @DisplayName("Should return ok when story id is not found")
+        void searchParagraphsByStoryReturnsEmptyDataWhenStoryIdIsNotFound() throws Exception {
+            mockMvc.perform(post(API_URL + "/{storyId}/all", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).searchParagraphsByStory(any());
+        }
+    }
+
+    @Nested
+    class searchOrphanChoicesByStory {
+        @Test
+        @DisplayName("Should return OK when searching orphan choices by story with valid data")
+        void searchOrphanChoicesByStoryReturnsOkWhenDataIsValid() throws Exception {
+            mockMvc.perform(post(API_URL + "/{storyId}/orphan", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).orphanChoicesByStory(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when searching orphan choices by story with invalid UUID")
+        void searchOrphanChoicesByStoryReturnsUnprocessableEntityWhenUUIDIsInvalid() throws Exception {
+            mockMvc.perform(post(API_URL + "/{storyId}/orphan", "invalid-uuid")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(paragraphFacade, times(0)).orphanChoicesByStory(any());
+        }
+
+        @Test
+        @DisplayName("Should return ok when story id is not found")
+        void searchOrphanChoicesByStoryReturnsEmptyDataWhenStoryIdIsNotFound() throws Exception {
+            mockMvc.perform(post(API_URL + "/{storyId}/orphan", "00000000-0000-0000-0000-000000000000")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}")
+            ).andExpect(status().isOk());
+        }
+    }
 }
