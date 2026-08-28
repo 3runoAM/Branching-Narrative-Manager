@@ -1,8 +1,9 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
-import com.brunoam.branching_narrative_manager.paragraph.dto.ChoiceDTO;
-import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphDTO;
+import com.brunoam.branching_narrative_manager.paragraph.dto.*;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -51,29 +52,70 @@ class ParagraphServiceTest {
          return paragraph;
     }
 
-    @Test
-    @DisplayName("createParagraph should create a new paragraph when it doesn't already exist")
-    void createParagraphShouldCreateParagraph() {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO();
+    @Nested
+    class createParagraph {
+        @Test
+        @DisplayName("createParagraph should create a new paragraph when it doesn't already exist")
+        void createParagraphShouldCreateParagraph() {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(false);
-        when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(getValidParagraph());
+            when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(false);
+            when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(getValidParagraph());
 
-        paragraphService.createParagraph(paragraphDTO);
+            paragraphService.createParagraph(paragraphDTO);
 
-        verify(paragraphRepository, times(1)).save(any(Paragraph.class));
+            verify(paragraphRepository, times(1)).save(any(Paragraph.class));
+        }
+
+        @Test
+        @DisplayName("createParagraph should throw an exception when the paragraph already exists")
+        void shouldThrowExceptionWhenParagraphAlreadyExists() {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
+
+            when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(true);
+
+            var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
+
+            assertEquals("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists", exception.getMessage());
+            verify(paragraphRepository, never()).save(any(Paragraph.class));
+        }
     }
 
-    @Test
-    @DisplayName("createParagraph should throw an exception when the paragraph already exists")
-    void shouldThrowExceptionWhenParagraphAlreadyExists() {
-        ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-        when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(true);
+    @Nested
+    class searchParagraphsByStory {
+        @Test
+        @DisplayName("searchParagraphsByStory should call the repository method with the correct parameters")
+        void searchParagraphsByStoryShouldCallRepository() {
+            var searchDTO = new ParagraphByStoryIdSearchDTO(UUID.randomUUID(), "test", 1, 10);
+            PageableResultDTO<List<MinimalParagraphDTO>> expectedResult = new PageableResultDTO<>(List.of(), 0L, 1, 10);
 
-        var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
+            when(paragraphRepository.searchParagraphsByStory(searchDTO.storyId(), searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit()))
+                    .thenReturn(expectedResult);
 
-        assertEquals("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists", exception.getMessage());
-        verify(paragraphRepository, never()).save(any(Paragraph.class));
+            var result = paragraphService.searchParagraphsByStory(searchDTO);
+
+            assertEquals(expectedResult, result);
+            verify(paragraphRepository, times(1)).searchParagraphsByStory(searchDTO.storyId(), searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
+        }
+    }
+
+
+    @Nested
+    class orphanChoicesByStory {
+        @Test
+        @DisplayName("searchOrphanChoicesByStory should call the repository method with the correct parameters")
+        void orphanChoicesByStoryShouldCallRepository() {
+            var searchDTO = new OrphanChoicesByStorySearchDTO(UUID.randomUUID(), 1, 10);
+            PageableResultDTO<List<Integer>> expectedResult = new PageableResultDTO<>(List.of(), 0L, 1, 10);
+
+            when(paragraphRepository.searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit()))
+                    .thenReturn(expectedResult);
+
+            var result = paragraphService.orphanChoicesByStory(searchDTO);
+
+            assertEquals(expectedResult, result);
+            verify(paragraphRepository, times(1)).searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
+        }
     }
 }

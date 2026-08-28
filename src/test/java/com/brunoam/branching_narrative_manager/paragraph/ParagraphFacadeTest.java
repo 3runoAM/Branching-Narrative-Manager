@@ -42,4 +42,20 @@ class ParagraphFacadeTest {
 
         verify(paragraphService, times(1)).createParagraph(any(ParagraphDTO.class));
     }
+
+    @Test
+    @DisplayName("Should call ParagraphService service when searching paragraphs by story")
+    void searchParagraphsByStoryCallsServiceMethodWhenSearchingParagraphsByStory() {
+        paragraphFacade.searchParagraphsByStory(any());
+
+        verify(paragraphService, times(1)).searchParagraphsByStory(any());
+    }
+
+    @Test
+    @DisplayName("Should call ParagraphService service when searching orphan choices by story")
+    void orphanChoicesByStoryCallsServiceMethodWhenSearchingOrphanChoicesByStory() {
+        paragraphFacade.orphanChoicesByStory(any());
+
+        verify(paragraphService, times(1)).orphanChoicesByStory(any());
+    }
 }
