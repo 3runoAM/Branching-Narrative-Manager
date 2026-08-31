@@ -12,7 +12,7 @@ import java.util.List;
 @Builder(toBuilder = true)
 public record ChoiceDTO(
         @NotNull Integer destinationNumber,
-        @NotBlank String description,
+        @NotBlank @Size(max = 80) String description,
         @Size(max = 4) List<RequirementDTO> requirements
 ) {
 }
