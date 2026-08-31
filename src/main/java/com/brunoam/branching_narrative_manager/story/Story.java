@@ -34,6 +34,6 @@ public class Story {
     @Column(columnDefinition = "TEXT", length = 10000)
     private String plot;
 
-    @OneToMany(mappedBy = "story", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "story", cascade = CascadeType.REMOVE)
     private List<Paragraph> paragraphs;
 }
