@@ -44,6 +44,8 @@ public class ParagraphController {
 
     @PostMapping
     public ResponseEntity<String> createParagraph(@Valid @RequestBody ParagraphDTO paragraphDTO) {
+        log.info("Received request to create a new paragraph {}, for the story with ID: {}", paragraphDTO, paragraphDTO.storyId());
+
         paragraphFacade.createParagraph(paragraphDTO);
 
         return ResponseEntity.ok().build();
