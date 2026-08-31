@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -32,8 +33,10 @@ public class Choice {
     @NotNull
     @Size(max = 4)
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "choice_id")
     private List<Requirement> requirements;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "paragraph_id", nullable = false)
     private Paragraph paragraph;
