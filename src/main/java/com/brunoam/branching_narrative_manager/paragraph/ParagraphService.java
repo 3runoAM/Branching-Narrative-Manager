@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -19,14 +20,14 @@ class ParagraphService {
 
     @Transactional
     public void createParagraph(ParagraphDTO paragraphDTO) {
-        log.info("Creating paragraph with name: {}", paragraphDTO.paragraphNumber());
-
-        validateAlreadyExistentParagraph(paragraphDTO);
-
-        Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
-        paragraphRepository.save(paragraph);
-
-        log.info("Paragraph with name: {} created successfully.", paragraphDTO.paragraphNumber());
+        Optional.ofNullable(paragraphDTO)
+                .map(dto -> {
+                    validateAlreadyExistentParagraph(paragraphDTO);
+                    return dto;
+                })
+                .map(paragraphMapper::toEntity)
+                .map(paragraphRepository::save)
+                .orElseThrow(() -> new IllegalArgumentException("ParagraphDTO cannot be null"));
     }
 
     public PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(ParagraphByStoryIdSearchDTO searchDTO) {
@@ -42,5 +43,4 @@ class ParagraphService {
             throw new IllegalArgumentException("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists");
         }
     }
-
 }
