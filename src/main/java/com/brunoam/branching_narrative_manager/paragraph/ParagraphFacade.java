@@ -2,10 +2,12 @@ package com.brunoam.branching_narrative_manager.paragraph;
 
 import com.brunoam.branching_narrative_manager.paragraph.dto.*;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -22,5 +24,17 @@ public class ParagraphFacade {
 
     public PageableResultDTO<List<Integer>> orphanChoicesByStory(OrphanChoicesByStorySearchDTO searchDTO) {
         return paragraphService.orphanChoicesByStory(searchDTO);
+    }
+
+    public void deleteParagraph(UUID paragraphId) {
+        paragraphService.deleteParagraph(paragraphId);
+    }
+
+    public ParagraphDTO getParagraphById(UUID paragraphId) {
+        return paragraphService.getParagraphById(paragraphId);
+    }
+
+    public void updateParagraph(UUID paragraphId, ParagraphDTO paragraphDTO) {
+        paragraphService.updateParagraph(paragraphId, paragraphDTO);
     }
 }

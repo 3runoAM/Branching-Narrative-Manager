@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.paragraph.controller;
 
+import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
 import com.brunoam.branching_narrative_manager.paragraph.dto.*;
 import com.brunoam.branching_narrative_manager.paragraph.ParagraphFacade;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
@@ -19,6 +20,26 @@ import java.util.UUID;
 public class ParagraphController {
 
     private final ParagraphFacade paragraphFacade;
+
+    @PostMapping
+    public ResponseEntity<String> createParagraph(@Valid @RequestBody ParagraphDTO paragraphDTO) {
+        log.info("Received request to create a new paragraph {}, for the story with ID: {}", paragraphDTO, paragraphDTO.storyId());
+
+        paragraphFacade.createParagraph(paragraphDTO);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{paragraphId}")
+    public ResponseEntity<ParagraphDTO> getParagraphById(@Valid @PathVariable UUID paragraphId) {
+        log.info("Received request to get paragraph with ID: {}", paragraphId);
+
+        ParagraphDTO paragraphDTO = paragraphFacade.getParagraphById(paragraphId);
+
+        log.info("Returning paragraph with ID: {}\n{}", paragraphId, paragraphDTO);
+
+        return ResponseEntity.ok(paragraphDTO);
+    }
 
     @PostMapping("/{storyId}/all")
     public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> searchParagraphsByStory(@PathVariable UUID storyId, @RequestBody ParagraphByStoryIdSearchDTO searchDTO) {
@@ -42,11 +63,20 @@ public class ParagraphController {
         return ResponseEntity.ok(paragraphs);
     }
 
-    @PostMapping
-    public ResponseEntity<String> createParagraph(@Valid @RequestBody ParagraphDTO paragraphDTO) {
-        log.info("Received request to create a new paragraph {}, for the story with ID: {}", paragraphDTO, paragraphDTO.storyId());
+    @PutMapping("{paragraphId}")
+    public ResponseEntity<String> updateParagraph(@Valid @PathVariable UUID paragraphId, @Valid @RequestBody ParagraphDTO paragraphDTO) {
+        log.info("Received request to update paragraph with ID: {}", paragraphId);
 
-        paragraphFacade.createParagraph(paragraphDTO);
+        paragraphFacade.updateParagraph(paragraphId, paragraphDTO);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("{paragraphId}")
+    public ResponseEntity<String> deleteParagraph(@Valid @PathVariable UUID paragraphId) {
+        log.info("Received request to delete paragraph with ID: {}", paragraphId);
+
+        paragraphFacade.deleteParagraph(paragraphId);
 
         return ResponseEntity.ok().build();
     }
