@@ -21,7 +21,7 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ParagraphController.class)
@@ -168,6 +168,31 @@ public class ParagraphControllerTest {
     }
 
     @Nested
+    class getParagraphById {
+        @Test
+        @DisplayName("Should return OK when getting a paragraph by id with valid data")
+        void getParagraphByIdReturnsOkWhenDataIsValid() throws Exception {
+            mockMvc.perform(get(API_URL + "/{paragraphId}", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).getParagraphById(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when getting a paragraph by id with invalid UUID")
+        void getParagraphByIdReturnsUnprocessableEntityWhenUUIDIsInvalid() throws Exception {
+            mockMvc.perform(get(API_URL + "/{paragraphId}", "invalid-uuid")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(paragraphFacade, times(0)).getParagraphById(any());
+        }
+    }
+
+    @Nested
     class searchParagraphsByStory {
         @Test
         @DisplayName("Should return OK when searching paragraphs by story with valid data")
@@ -234,6 +259,58 @@ public class ParagraphControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}")
             ).andExpect(status().isOk());
+        }
+    }
+
+    @Nested
+    class updateParagraph {
+        @Test
+        @DisplayName("Should return OK when updating a paragraph with valid data")
+        void updateParagraphReturnsOkWhenDataIsValid() throws Exception {
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
+
+            mockMvc.perform(put(API_URL + "/{paragraphId}", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).updateParagraph(any(), any(ParagraphDTO.class));
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when updating a paragraph with invalid data")
+        void updateParagraphReturnsUnprocessableEntityWhenUUIDIsInvalid() throws Exception {
+            ParagraphDTO paragraphDTO = null;
+
+            mockMvc.perform(put(API_URL + "/{paragraphId}", "invalid-uuid")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(paragraphDTO))
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(paragraphFacade, times(0)).updateParagraph(any(), any(ParagraphDTO.class));
+        }
+    }
+
+    @Nested
+    class deleteParagraph {
+        @Test
+        @DisplayName("Should return OK when deleting a paragraph with valid data")
+        void deleteParagraphReturnsOkWhenDataIsValid() throws Exception {
+            mockMvc.perform(delete(API_URL + "/{paragraphId}", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).deleteParagraph(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when deleting a paragraph with invalid UUID")
+        void deleteParagraphReturnsUnprocessableEntityWhenUUIDIsInvalid() throws Exception {
+            mockMvc.perform(delete(API_URL + "/{paragraphId}", "invalid-uuid")
+                    .contentType(MediaType.APPLICATION_JSON)
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(paragraphFacade, times(0)).deleteParagraph(any());
         }
     }
 }
