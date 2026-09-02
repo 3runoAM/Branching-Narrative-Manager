@@ -99,9 +99,10 @@ public class ParagraphMapperTest {
         @Test
         @DisplayName("Should map ParagraphDTO to Paragraph")
         void shouldMapParagraphDTOToParagraph() {
+            UUID storyId = UUID.randomUUID();
             ChoiceDTO choiceDTO1 = new ChoiceDTO(1, "Choice 1", List.of());
             ChoiceDTO choiceDTO2 = new ChoiceDTO(2, "Choice 2", List.of());
-            ParagraphDTO paragraphDTO = new ParagraphDTO(1, "Test paragraph", Type.STORY, List.of(choiceDTO1, choiceDTO2));
+            ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, List.of(choiceDTO1, choiceDTO2));
 
             when(choiceMapper.toEntity(choiceDTO1)).thenReturn(new Choice(UUID.randomUUID(), 1, "Choice 1", List.of(), null));
             when(choiceMapper.toEntity(choiceDTO2)).thenReturn(new Choice(UUID.randomUUID(), 2, "Choice 2", List.of(), null));
@@ -109,6 +110,7 @@ public class ParagraphMapperTest {
             Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
 
             assertEquals(paragraph.getParagraphNumber(), paragraphDTO.paragraphNumber());
+            assertEquals(paragraph.getStory().getId(), paragraphDTO.storyId());
             assertEquals(paragraph.getDescription(), paragraphDTO.description());
             assertEquals(paragraph.getType(), paragraphDTO.type());
             assertEquals(paragraph.getChoices().size(), paragraphDTO.choices().size());
@@ -117,7 +119,8 @@ public class ParagraphMapperTest {
         @Test
         @DisplayName("Should map ParagraphDTO with null choices to Paragraph with null choices")
         void shouldMapParagraphDTOWithNullChoicesToParagraphWithEmptyChoices() {
-            ParagraphDTO paragraphDTO = new ParagraphDTO(1, "Test paragraph", Type.STORY, null);
+            UUID storyId = UUID.randomUUID();
+            ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, null);
 
             Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
 
