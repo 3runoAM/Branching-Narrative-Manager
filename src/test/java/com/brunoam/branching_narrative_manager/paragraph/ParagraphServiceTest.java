@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,6 +30,7 @@ class ParagraphServiceTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
+                .storyId(UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade"))
                 .paragraphNumber(1)
                 .description("Description test")
                 .choices(List.of(ChoiceDTO.builder().description("Test CHOICE").destinationNumber(2).build()))
@@ -58,9 +60,11 @@ class ParagraphServiceTest {
         @DisplayName("createParagraph should create a new paragraph when it doesn't already exist")
         void createParagraphShouldCreateParagraph() {
             ParagraphDTO paragraphDTO = getValidParagraphDTO();
+            Paragraph paragraph = getValidParagraph();
 
-            when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(false);
-            when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(getValidParagraph());
+            when(paragraphRepository.findByParagraphNumberAndStoryId(paragraphDTO.paragraphNumber(), paragraphDTO.storyId())).thenReturn(Optional.empty());
+            when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(paragraph);
+            when(paragraphRepository.save(paragraph)).thenReturn(paragraph);
 
             paragraphService.createParagraph(paragraphDTO);
 
@@ -72,11 +76,11 @@ class ParagraphServiceTest {
         void shouldThrowExceptionWhenParagraphAlreadyExists() {
             ParagraphDTO paragraphDTO = getValidParagraphDTO();
 
-            when(paragraphRepository.existsByParagraphNumber(paragraphDTO.paragraphNumber())).thenReturn(true);
+            when(paragraphRepository.findByParagraphNumberAndStoryId(paragraphDTO.paragraphNumber(), paragraphDTO.storyId())).thenReturn(Optional.of(getValidParagraph()));
 
             var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.createParagraph(paragraphDTO));
 
-            assertEquals("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists", exception.getMessage());
+            assertEquals("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists in the story with ID " + paragraphDTO.storyId(), exception.getMessage());
             verify(paragraphRepository, never()).save(any(Paragraph.class));
         }
     }
