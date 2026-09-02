@@ -60,17 +60,31 @@ class ParagraphRepositoryTest {
     }
 
     @Nested
-    class ExistsByParagraphNumber {
+    class findByParagraphNumberAndStoryId {
+
         @Test
-        @DisplayName("Should return true when paragraph number exists")
-        void shouldReturnTrueWhenParagraphNumberExists() {
-            assertTrue(paragraphRepository.existsByParagraphNumber(1));
+        @DisplayName("Should return a paragraph when it exists for the given paragraph number and story ID")
+        void shouldReturnParagraphWhenExists() {
+            Story story = entityManager.getEntityManager().createQuery("SELECT s FROM Story s WHERE s.title = :title", Story.class)
+                    .setParameter("title", "Sample Story Title")
+                    .getSingleResult();
+
+            var result = paragraphRepository.findByParagraphNumberAndStoryId(1, story.getId());
+
+            assertTrue(result.isPresent());
+            assertTrue(result.get().getDescription().equals("Sample paragraph description"));
         }
 
         @Test
-        @DisplayName("Should return false when paragraph number does not exist")
-        void shouldReturnFalseWhenParagraphNumberDoesNotExist() {
-            assertFalse(paragraphRepository.existsByParagraphNumber(999));
+        @DisplayName("Should return empty when no paragraph exists for the given paragraph number and story ID")
+        void shouldReturnEmptyWhenNotExists() {
+            Story story = entityManager.getEntityManager().createQuery("SELECT s FROM Story s WHERE s.title = :title", Story.class)
+                    .setParameter("title", "Sample Story Title")
+                    .getSingleResult();
+
+            var result = paragraphRepository.findByParagraphNumberAndStoryId(99, story.getId());
+
+            assertFalse(result.isPresent());
         }
     }
 
