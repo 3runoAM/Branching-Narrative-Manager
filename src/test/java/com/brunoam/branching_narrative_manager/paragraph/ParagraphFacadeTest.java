@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
@@ -44,6 +45,24 @@ class ParagraphFacadeTest {
     }
 
     @Test
+    @DisplayName("Should call ParagraphService service when getting a paragraph by id")
+    void getParagraphByIdCallsServiceMethodWhenGettingAParagraphById() {
+        paragraphFacade.getParagraphById(any());
+
+        verify(paragraphService, times(1)).getParagraphById(any());
+    }
+
+    @Test
+    @DisplayName("Should call ParagraphService service when updating a paragraph")
+    void updateParagraphCallsServiceMethodWhenUpdatingAParagraph() {
+        ParagraphDTO paragraphDTO = getValidParagraphDTO();
+
+        paragraphFacade.updateParagraph(UUID.randomUUID(), paragraphDTO);
+
+        verify(paragraphService, times(1)).updateParagraph(any(), any(ParagraphDTO.class));
+    }
+
+    @Test
     @DisplayName("Should call ParagraphService service when searching paragraphs by story")
     void searchParagraphsByStoryCallsServiceMethodWhenSearchingParagraphsByStory() {
         paragraphFacade.searchParagraphsByStory(any());
@@ -57,5 +76,13 @@ class ParagraphFacadeTest {
         paragraphFacade.orphanChoicesByStory(any());
 
         verify(paragraphService, times(1)).orphanChoicesByStory(any());
+    }
+
+    @Test
+    @DisplayName("Should call ParagraphService service when deleting a paragraph")
+    void deleteParagraphCallsServiceMethodWhenDeletingAParagraph() {
+        paragraphFacade.deleteParagraph(any());
+
+        verify(paragraphService, times(1)).deleteParagraph(any());
     }
 }
