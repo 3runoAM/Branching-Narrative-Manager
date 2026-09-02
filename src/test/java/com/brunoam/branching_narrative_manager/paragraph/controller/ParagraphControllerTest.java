@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -39,6 +40,7 @@ public class ParagraphControllerTest {
 
     private ParagraphDTO getValidParagraphDTO() {
         return ParagraphDTO.builder()
+                .storyId(UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade"))
                 .paragraphNumber(1)
                 .description("Description test")
                 .type(Type.STORY)
