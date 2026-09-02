@@ -39,19 +39,19 @@ class ParagraphServiceTest {
     }
 
     private Paragraph getValidParagraph() {
-         var paragraph = new Paragraph();
-         paragraph.setId(UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade"));
-         paragraph.setParagraphNumber(1);
-         paragraph.setDescription("Description test");
-         paragraph.setType(Type.STORY);
-         var choice = new Choice();
-         choice.setId(UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"));
-         choice.setDestinationNumber(2);
-         choice.setDescription("Test CHOICE");
-         choice.setRequirements(List.of());
-         choice.setParagraph(paragraph);
-         paragraph.setChoices(List.of(choice));
-         return paragraph;
+        var paragraph = new Paragraph();
+        paragraph.setId(UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade"));
+        paragraph.setParagraphNumber(1);
+        paragraph.setDescription("Description test");
+        paragraph.setType(Type.STORY);
+        var choice = new Choice();
+        choice.setId(UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"));
+        choice.setDestinationNumber(2);
+        choice.setDescription("Test CHOICE");
+        choice.setRequirements(List.of());
+        choice.setParagraph(paragraph);
+        paragraph.setChoices(List.of(choice));
+        return paragraph;
     }
 
     @Nested
@@ -85,6 +85,69 @@ class ParagraphServiceTest {
         }
     }
 
+    @Nested
+    class updateParagraph {
+        @Test
+        @DisplayName("updateParagraph should update an existing paragraph")
+        void updateParagraphShouldUpdateParagraph() {
+            UUID paragraphId = UUID.randomUUID();
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
+            Paragraph paragraph = getValidParagraph();
+
+            when(paragraphRepository.findByParagraphNumberAndStoryId(paragraphDTO.paragraphNumber(), paragraphDTO.storyId())).thenReturn(Optional.empty());
+            when(paragraphMapper.toEntity(paragraphId, paragraphDTO)).thenReturn(paragraph);
+            when(paragraphRepository.save(paragraph)).thenReturn(paragraph);
+
+            paragraphService.updateParagraph(paragraphId, paragraphDTO);
+
+            verify(paragraphRepository, times(1)).save(any(Paragraph.class));
+        }
+
+        @Test
+        @DisplayName("updateParagraph should throw an exception when the paragraph already exists with a different ID")
+        void shouldThrowExceptionWhenUpdatingToExistingParagraph() {
+            UUID paragraphId = UUID.randomUUID();
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
+            Paragraph existingParagraph = getValidParagraph();
+
+            when(paragraphRepository.findByParagraphNumberAndStoryId(paragraphDTO.paragraphNumber(), paragraphDTO.storyId())).thenReturn(Optional.of(existingParagraph));
+
+            var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.updateParagraph(paragraphId, paragraphDTO));
+
+            assertEquals("Paragraph with number " + paragraphDTO.paragraphNumber() + " already exists in the story with ID " + paragraphDTO.storyId(), exception.getMessage());
+            verify(paragraphRepository, never()).save(any(Paragraph.class));
+        }
+    }
+
+    @Nested
+    class getParagraphById {
+        @Test
+        @DisplayName("getParagraphById should return the paragraph when it exists")
+        void getParagraphByIdShouldReturnParagraph() {
+            UUID paragraphId = UUID.randomUUID();
+            Paragraph paragraph = getValidParagraph();
+            ParagraphDTO paragraphDTO = getValidParagraphDTO();
+
+            when(paragraphRepository.findById(paragraphId)).thenReturn(Optional.of(paragraph));
+            when(paragraphMapper.toDTO(paragraph)).thenReturn(paragraphDTO);
+
+            var result = paragraphService.getParagraphById(paragraphId);
+
+            assertEquals(paragraphDTO, result);
+        }
+
+        @Test
+        @DisplayName("getParagraphById should throw an exception when the paragraph does not exist")
+        void getParagraphByIdShouldThrowExceptionWhenNotFound() {
+            UUID paragraphId = UUID.randomUUID();
+
+            when(paragraphRepository.findById(paragraphId)).thenReturn(Optional.empty());
+
+            var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.getParagraphById(paragraphId));
+
+            assertEquals("Paragraph with ID " + paragraphId + " does not exist", exception.getMessage());
+        }
+    }
 
     @Nested
     class searchParagraphsByStory {
@@ -104,7 +167,6 @@ class ParagraphServiceTest {
         }
     }
 
-
     @Nested
     class orphanChoicesByStory {
         @Test
@@ -120,6 +182,29 @@ class ParagraphServiceTest {
 
             assertEquals(expectedResult, result);
             verify(paragraphRepository, times(1)).searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
+        }
+    }
+
+    @Nested
+    class deleteParagraph {
+        @Test
+        @DisplayName("deleteParagraph should call the repository method with the correct parameters")
+        void deleteParagraphShouldCallRepository() {
+            UUID paragraphId = UUID.randomUUID();
+
+            paragraphService.deleteParagraph(paragraphId);
+
+            verify(paragraphRepository, times(1)).deleteById(paragraphId);
+        }
+
+        @Test
+        @DisplayName("deleteParagraph should throw an exception when the paragraph is not found")
+        void deleteParagraphShouldThrowExceptionWhenNotFound() {
+            UUID paragraphId = null;
+
+            var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.deleteParagraph(paragraphId));
+
+            assertEquals("Paragraph ID cannot be null", exception.getMessage());
         }
     }
 }

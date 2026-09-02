@@ -61,7 +61,6 @@ class ParagraphRepositoryTest {
 
     @Nested
     class findByParagraphNumberAndStoryId {
-
         @Test
         @DisplayName("Should return a paragraph when it exists for the given paragraph number and story ID")
         void shouldReturnParagraphWhenExists() {
