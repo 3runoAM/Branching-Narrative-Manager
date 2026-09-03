@@ -48,10 +48,6 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
     }
 
-
-
-
-
     @Override
     public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer pageNumber, Integer limit) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
@@ -85,7 +81,8 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
             predicates.add(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
         }
         if (StringUtils.isNotBlank(searchTerm)) {
-            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("paragraphNumber").as(String.class)), repositoryUtils.formarLike(searchTerm.toLowerCase())));
+//            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("paragraphNumber").as(String.class)), repositoryUtils.formarLike(searchTerm.toLowerCase())));
+            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("description")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
         }
 
         return predicates;
