@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.story;
 
+import com.brunoam.branching_narrative_manager.item.ItemFacade;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.*;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,8 @@ class StoryService {
 
     private final StoryRepository storyRepository;
 
+    private final ItemFacade itemFacade;
+
     private final StoryMapper storyMapper;
 
     public void createStory(CreateStoryDTO storyDTO) {
@@ -27,9 +30,7 @@ class StoryService {
                 existsByIdAndTitle(null, storyEntity);
                 storyRepository.save(storyEntity);
                 return storyEntity;
-            }).orElseThrow(() -> {
-                throw new IllegalArgumentException("Invalid story data");
-            });
+            }).orElseThrow(() -> new IllegalArgumentException("Invalid story data"));
     }
 
     public PageableResultDTO<List<MinimalStoryDTO>> search(String searchTerm, Integer pageNumber, Integer limit) {
@@ -39,36 +40,31 @@ class StoryService {
     public StoryDashboardDTO getStory(UUID storyId) {
         return Optional.ofNullable(storyId).map(id -> {
             Story story = storyRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Story not found with id: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("Story not found with id: " + id));
             Integer paragraphCount = storyRepository.countParagraphsFromStoryById(id).intValue();
             Integer orphanChoicesCount = storyRepository.countOrphanChoicesByStoryId(id).intValue();
-            return storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount);
-        }).orElseThrow(() -> {
-            throw new IllegalArgumentException("Story ID cannot be null");
-        });
+            Integer itemCount = itemFacade.countItemsByStory(id);
+            return storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount, itemCount);
+        }).orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
 
     public MinimalStoryDTO getMinimalStory(UUID storyId) {
         return Optional.ofNullable(storyId).map(id -> {
             Story story = storyRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Story not found with id: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("Story not found with id: " + id));
             return storyMapper.toMinimalStoryDTO(story);
-        }).orElseThrow(() -> {
-            throw new IllegalArgumentException("Story ID cannot be null");
-        });
+        }).orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
 
     public void updateStory(UpdateStoryDTO updateStoryDTO) {
         Optional.ofNullable(updateStoryDTO)
-                .map(storyMapper::toEntity)
-                .map(story -> {
-                    existsByIdAndTitle(story.getId(), story);
-                    var storySaved = storyRepository.save(story);
-                    log.info("Story updated with id: " + storySaved.getId());
-                    return story;
-                }).orElseThrow(() -> {
-                    throw new IllegalArgumentException("Invalid story data");
-                });
+            .map(storyMapper::toEntity)
+            .map(story -> {
+                existsByIdAndTitle(story.getId(), story);
+                var storySaved = storyRepository.save(story);
+                log.info("Story updated with id: " + storySaved.getId());
+                return story;
+            }).orElseThrow(() -> new IllegalArgumentException("Invalid story data"));
     }
 
     public void deleteStory(UUID storyId) {
@@ -76,9 +72,7 @@ class StoryService {
             storyRepository.deleteById(id);
             log.info("Story deleted with id: " + id);
             return id;
-        }).orElseThrow(() -> {
-            throw new IllegalArgumentException("Story ID cannot be null");
-        });
+        }).orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
 
     private void existsByIdAndTitle(UUID storyId, Story story) {
