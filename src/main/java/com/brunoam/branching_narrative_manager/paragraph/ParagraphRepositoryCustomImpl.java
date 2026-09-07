@@ -49,14 +49,13 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
     }
 
     @Override
-    public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer searchNumber, Integer pageNumber, Integer limit) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Integer> criteriaQuery = criteriaBuilder.createQuery(Integer.class);
 
         Root<Choice> choiceEntity = criteriaQuery.from(Choice.class);
         Subquery<Integer> subquery = criteriaQuery.subquery(Integer.class);
         Root<Paragraph> paragraphEntity = subquery.from(Paragraph.class);
-
 
         subquery.select(paragraphEntity.get("paragraphNumber"))
                 .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
@@ -65,12 +64,16 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
 
         criteriaQuery.select(choiceEntity.get("destinationNumber")).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
 
-        List<Integer> results = entityManager.createQuery(criteriaQuery)
-                .setFirstResult(repositoryUtils.getOffset(pageNumber, limit))
-                .setMaxResults(limit)
-                .getResultList();
+        if(searchNumber != null && searchNumber > 0) {
+            criteriaQuery.where(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
+        }
 
-        Long elementCount = countOrphanChoices(storyId);
+        List<Integer> results = entityManager.createQuery(criteriaQuery)
+                        .setFirstResult(repositoryUtils.getOffset(pageNumber, limit))
+                        .setMaxResults(limit)
+                        .getResultList();
+
+        Long elementCount = countOrphanChoices(storyId, searchNumber);
 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
     }
@@ -81,7 +84,6 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
             predicates.add(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
         }
         if (StringUtils.isNotBlank(searchTerm)) {
-//            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("paragraphNumber").as(String.class)), repositoryUtils.formarLike(searchTerm.toLowerCase())));
             predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("description")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
         }
 
@@ -98,7 +100,7 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 
-    private Long countOrphanChoices(UUID storyId) {
+    private Long countOrphanChoices(UUID storyId, Integer searchNumber) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
         Root<Choice> choiceEntity = countQuery.from(Choice.class);
@@ -108,7 +110,12 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         subquery.select(paragraphEntity.get("paragraphNumber"))
                 .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
 
-        countQuery.select(criteriaBuilder.count(choiceEntity)).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
+        if(searchNumber != null && searchNumber > 0) {
+            countQuery.select(criteriaBuilder.count(choiceEntity)).where(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
+        } else {
+            countQuery.select(criteriaBuilder.count(choiceEntity)).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
+        }
+
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 }

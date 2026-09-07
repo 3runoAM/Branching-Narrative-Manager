@@ -9,6 +9,7 @@ import java.util.UUID;
 public record OrphanChoicesByStorySearchDTO (
     @NotNull
     UUID storyId,
+    Integer searchNumber,
     Integer pageNumber,
     Integer limit
 ){

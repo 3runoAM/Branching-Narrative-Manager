@@ -1,6 +1,5 @@
 package com.brunoam.branching_narrative_manager.paragraph.controller;
 
-import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
 import com.brunoam.branching_narrative_manager.paragraph.dto.*;
 import com.brunoam.branching_narrative_manager.paragraph.ParagraphFacade;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
