@@ -1,6 +1,5 @@
 package com.brunoam.branching_narrative_manager.paragraph.controller;
 
-import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
 import com.brunoam.branching_narrative_manager.paragraph.dto.*;
 import com.brunoam.branching_narrative_manager.paragraph.ParagraphFacade;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
@@ -54,7 +53,7 @@ public class ParagraphController {
 
     @PostMapping("/{storyId}/orphan")
     public ResponseEntity<PageableResultDTO<List<Integer>>> searchOrphanChoicesByStory(@PathVariable UUID storyId, @RequestBody OrphanChoicesByStorySearchDTO searchDTO) {
-        log.info("Received request to write paragraphs for story with ID: {} \n {}", storyId, searchDTO);
+        log.info("Received request to write paragraphs for story with ID: {}", storyId);
 
         searchDTO = searchDTO.toBuilder().storyId(storyId).build();
 
