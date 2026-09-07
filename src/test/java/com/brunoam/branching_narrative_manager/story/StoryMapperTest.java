@@ -115,8 +115,9 @@ public class StoryMapperTest {
             Story story = getStory();
             Integer paragraphCount = 5;
             Integer orphanChoicesCount = 2;
+            Integer itemCount = 3;
 
-            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount);
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount, itemCount);
 
             assertEquals(story.getId(), dashboardDTO.id());
             assertEquals(story.getTitle(), dashboardDTO.title());
@@ -128,7 +129,7 @@ public class StoryMapperTest {
         @Test
         @DisplayName("Should return null when mapping a null Story entity to StoryDashboardDTO")
         void shouldReturnNullWhenMappingNullStoryEntityToStoryDashboardDTO() {
-            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO((Story) null, null, null);
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO((Story) null, null, null, null);
 
             assertNull(dashboardDTO);
         }
@@ -138,8 +139,9 @@ public class StoryMapperTest {
         void shouldMapNullStoryEntityToStoryDashboardDTOWithParagraphCountAndOrphanChoicesCount() {
             Integer paragraphCount = 5;
             Integer orphanChoicesCount = 2;
+            Integer itemCount = 3;
 
-            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(null, paragraphCount, orphanChoicesCount);
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(null, paragraphCount, orphanChoicesCount, itemCount);
 
             assertNull(dashboardDTO.id());
             assertNull(dashboardDTO.title());
