@@ -18,6 +18,10 @@ public class ParagraphFacade {
         paragraphService.createParagraph(paragraphDTO);
     }
 
+    public ParagraphDTO getParagraphById(UUID paragraphId) {
+        return paragraphService.getParagraphById(paragraphId);
+    }
+
     public PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(ParagraphByStoryIdSearchDTO searchDTO) {
         return paragraphService.searchParagraphsByStory(searchDTO);
     }
@@ -26,15 +30,11 @@ public class ParagraphFacade {
         return paragraphService.orphanChoicesByStory(searchDTO);
     }
 
-    public void deleteParagraph(UUID paragraphId) {
-        paragraphService.deleteParagraph(paragraphId);
-    }
-
-    public ParagraphDTO getParagraphById(UUID paragraphId) {
-        return paragraphService.getParagraphById(paragraphId);
-    }
-
     public void updateParagraph(UUID paragraphId, ParagraphDTO paragraphDTO) {
         paragraphService.updateParagraph(paragraphId, paragraphDTO);
+    }
+
+    public void deleteParagraph(UUID paragraphId) {
+        paragraphService.deleteParagraph(paragraphId);
     }
 }
