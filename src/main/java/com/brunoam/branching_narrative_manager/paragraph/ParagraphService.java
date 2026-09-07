@@ -55,7 +55,7 @@ class ParagraphService {
     }
 
     public PageableResultDTO<List<Integer>> orphanChoicesByStory(OrphanChoicesByStorySearchDTO searchDTO) {
-        return paragraphRepository.searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
+        return paragraphRepository.searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.searchNumber(), searchDTO.pageNumber(), searchDTO.limit());
     }
 
     public void deleteParagraph(@Valid UUID paragraphId) {
