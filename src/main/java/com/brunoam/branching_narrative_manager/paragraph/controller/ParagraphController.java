@@ -54,7 +54,7 @@ public class ParagraphController {
 
     @PostMapping("/{storyId}/orphan")
     public ResponseEntity<PageableResultDTO<List<Integer>>> searchOrphanChoicesByStory(@PathVariable UUID storyId, @RequestBody OrphanChoicesByStorySearchDTO searchDTO) {
-        log.info("Received request to write paragraphs for story with ID: {}", storyId);
+        log.info("Received request to write paragraphs for story with ID: {} \n {}", storyId, searchDTO);
 
         searchDTO = searchDTO.toBuilder().storyId(storyId).build();
 
