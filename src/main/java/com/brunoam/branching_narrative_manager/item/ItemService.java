@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.item;
 
+import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,15 @@ import java.util.UUID;
 class ItemService {
 
     private final ItemRepository itemRepository;
+
+    private final ItemMapper itemMapper;
+
+    public ItemDTO getItem(UUID itemId) {
+        return Optional.ofNullable(itemId)
+                .map(itemRepository::findItemById)
+                .map(itemMapper::toDTO)
+                .orElseThrow(() -> new IllegalArgumentException("Item not found for ID: " + itemId));
+    }
 
     public Integer countItemsByStory(UUID storyId) {
         return Optional.ofNullable(storyId)
