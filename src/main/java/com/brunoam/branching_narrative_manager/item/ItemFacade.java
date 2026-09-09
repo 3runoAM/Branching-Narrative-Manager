@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,11 +13,19 @@ public class ItemFacade {
 
     private final ItemService itemService;
 
-    public Integer countItemsByStory(UUID storyId) {
-        return itemService.countItemsByStory(storyId);
+    public void createItem(ItemDTO itemDTO) {
+        itemService.createItem(itemDTO);
     }
 
     public ItemDTO getItem(UUID itemId) {
         return itemService.getItem(itemId);
+    }
+
+    public ItemDTO updateItem(UUID itemId, ItemDTO itemDTO) {
+        return itemService.updateItem(itemId, itemDTO);
+    }
+
+    public Integer countItemsByStory(UUID storyId) {
+        return itemService.countItemsByStory(storyId);
     }
 }

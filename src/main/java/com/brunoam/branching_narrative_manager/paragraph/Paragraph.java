@@ -18,13 +18,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(
-        name = "paragraph",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "unique_paragraph_per_story",
-                        columnNames = {"story_id", "paragraph_number"}
-                )
-        }
+    uniqueConstraints = {
+        @UniqueConstraint(
+                name = "unique_paragraph_per_story",
+                columnNames = {"story_id", "paragraph_number"}
+        )
+    }
 )
 public class Paragraph {
     @Id

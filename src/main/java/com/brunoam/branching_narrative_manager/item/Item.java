@@ -14,6 +14,14 @@ import java.util.UUID;
 @Entity
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Table(
+    uniqueConstraints = {
+        @UniqueConstraint(
+                name = "unique_item_per_story",
+                columnNames = {"story_id", "name"}
+        )
+    }
+)
 public class Item {
     @Id
     @EqualsAndHashCode.Include
