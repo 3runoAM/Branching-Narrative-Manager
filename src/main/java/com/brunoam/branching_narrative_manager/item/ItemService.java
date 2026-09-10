@@ -1,9 +1,13 @@
 package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,15 +21,19 @@ class ItemService {
 
     public void createItem(ItemDTO itemDTO) {
         Optional.ofNullable(itemDTO)
-                .map(itemMapper::toEntity)
-                .ifPresent(itemRepository::save);
+            .map(itemMapper::toEntity)
+            .ifPresent(itemRepository::save);
     }
 
     public ItemDTO getItem(UUID itemId) {
         return Optional.ofNullable(itemId)
-                .map(itemRepository::findItemById)
-                .map(itemMapper::toDTO)
-                .orElseThrow(() -> new IllegalArgumentException("Item not found for ID: " + itemId));
+            .map(itemRepository::findItemById)
+            .map(itemMapper::toDTO)
+            .orElseThrow(() -> new IllegalArgumentException("Item not found for ID: " + itemId));
+    }
+
+    public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStory(UUID storyId, SearchDTO searchDTO) {
+        return itemRepository.searchItemsByStoryId(storyId, searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
     }
 
     public ItemDTO updateItem(UUID itemId, ItemDTO itemDTO) {
@@ -38,9 +46,21 @@ class ItemService {
                 .orElseThrow(() -> new IllegalArgumentException("Item ID cannot be null"));
     }
 
+    public void deleteItem(UUID itemId) {
+        Optional.ofNullable(itemId)
+            .ifPresent(id -> {
+                if (!itemRepository.existsById(id)) {
+                    throw new IllegalArgumentException("Item not found for ID: " + id);
+                }
+                itemRepository.deleteById(id);
+            });
+    }
+
     public Integer countItemsByStory(UUID storyId) {
         return Optional.ofNullable(storyId)
                 .map(itemRepository::countItemsByStoryId)
                 .orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
+
+
 }
