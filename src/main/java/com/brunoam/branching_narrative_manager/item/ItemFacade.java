@@ -1,10 +1,14 @@
 package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -21,8 +25,16 @@ public class ItemFacade {
         return itemService.getItem(itemId);
     }
 
+    public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStory(UUID storyId, SearchDTO searchDTO) {
+        return itemService.searchItemsByStory(storyId, searchDTO);
+    }
+
     public ItemDTO updateItem(UUID itemId, ItemDTO itemDTO) {
         return itemService.updateItem(itemId, itemDTO);
+    }
+
+    public void deleteItem(UUID itemId) {
+        itemService.deleteItem(itemId);
     }
 
     public Integer countItemsByStory(UUID storyId) {
