@@ -2,12 +2,16 @@ package com.brunoam.branching_narrative_manager.item.controller;
 
 import com.brunoam.branching_narrative_manager.item.ItemFacade;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -35,6 +39,15 @@ public class ItemController {
         return ResponseEntity.ok(item);
     }
 
+    @PostMapping("/{storyId}/all")
+    public ResponseEntity<PageableResultDTO<List<MinimalItemDTO>>> searchItemsByStory(@PathVariable UUID storyId, @RequestBody SearchDTO searchDTO) {
+        log.info("Received request to get items for story with ID: {}", storyId);
+
+        PageableResultDTO<List<MinimalItemDTO>> items = itemFacade.searchItemsByStory(storyId, searchDTO);
+
+        return ResponseEntity.ok(items);
+    }
+
     @PutMapping("/{itemId}")
     public ResponseEntity<ItemDTO> updateItem(@PathVariable UUID itemId, @Valid @RequestBody ItemDTO itemDTO) {
         log.info("Received request to update item with ID: {}", itemId);
@@ -42,5 +55,14 @@ public class ItemController {
         ItemDTO updatedItem = itemFacade.updateItem(itemId, itemDTO);
 
         return ResponseEntity.ok(updatedItem);
+    }
+
+    @DeleteMapping("/{itemId}")
+    public ResponseEntity<Void> deleteItem(@PathVariable UUID itemId) {
+        log.info("Received request to delete item with ID: {}", itemId);
+
+        itemFacade.deleteItem(itemId);
+
+        return ResponseEntity.noContent().build();
     }
 }
