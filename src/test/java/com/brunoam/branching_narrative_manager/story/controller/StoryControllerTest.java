@@ -133,7 +133,7 @@ public class StoryControllerTest {
     }
 
     @Nested
-    class getStory {
+    class getStory  {
         @Test
         @DisplayName("Should return ok when storyId is valid")
         void shouldReturnOk_WhenStoryIdIsValid() throws Exception {
