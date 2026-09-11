@@ -172,16 +172,16 @@ class ParagraphServiceTest {
         @Test
         @DisplayName("searchOrphanChoicesByStory should call the repository method with the correct parameters")
         void orphanChoicesByStoryShouldCallRepository() {
-            var searchDTO = new OrphanChoicesByStorySearchDTO(UUID.randomUUID(), 1, 10);
+            var searchDTO = new OrphanChoicesByStorySearchDTO(UUID.randomUUID(), 0,1, 10);
             PageableResultDTO<List<Integer>> expectedResult = new PageableResultDTO<>(List.of(), 0L, 1, 10);
 
-            when(paragraphRepository.searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit()))
+            when(paragraphRepository.searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.searchNumber(), searchDTO.pageNumber(), searchDTO.limit()))
                     .thenReturn(expectedResult);
 
             var result = paragraphService.orphanChoicesByStory(searchDTO);
 
             assertEquals(expectedResult, result);
-            verify(paragraphRepository, times(1)).searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.pageNumber(), searchDTO.limit());
+            verify(paragraphRepository, times(1)).searchOrphanChoicesByStory(searchDTO.storyId(), searchDTO.searchNumber(), searchDTO.pageNumber(), searchDTO.limit());
         }
     }
 

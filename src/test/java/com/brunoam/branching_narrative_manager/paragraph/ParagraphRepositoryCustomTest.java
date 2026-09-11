@@ -128,7 +128,7 @@ public class ParagraphRepositoryCustomTest {
 
             when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
 
-            PageableResultDTO<List<Integer>> result = paragraphRepository.searchOrphanChoicesByStory(storyId, 1, 10);
+            PageableResultDTO<List<Integer>> result = paragraphRepository.searchOrphanChoicesByStory(storyId, 0, 1, 10);
 
             assertEquals(4, result.elementCount());
             assertTrue(result.data().contains(2));
@@ -140,7 +140,7 @@ public class ParagraphRepositoryCustomTest {
         void shouldReturnEmptyPageableResultWhenSearchingOrphanChoicesByNonExistentStoryId() {
             var nonExistentStoryId = UUID.randomUUID();
 
-            PageableResultDTO<List<Integer>> result = paragraphRepository.searchOrphanChoicesByStory(nonExistentStoryId, 1, 10);
+            PageableResultDTO<List<Integer>> result = paragraphRepository.searchOrphanChoicesByStory(nonExistentStoryId, 0,1, 10);
 
             assertEquals(0, result.elementCount());
             assertTrue(result.data().isEmpty());

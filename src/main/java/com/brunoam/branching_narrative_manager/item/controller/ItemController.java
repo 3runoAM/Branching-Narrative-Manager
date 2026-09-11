@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/items")
+@RequestMapping("/item")
 @RequiredArgsConstructor
 public class ItemController {
     private final ItemFacade itemFacade;

@@ -22,7 +22,8 @@ class ItemService {
     public void createItem(ItemDTO itemDTO) {
         Optional.ofNullable(itemDTO)
             .map(itemMapper::toEntity)
-            .ifPresent(itemRepository::save);
+            .map(itemRepository::save)
+            .orElseThrow(() -> new IllegalArgumentException("ItemDTO cannot be null"));;
     }
 
     public ItemDTO getItem(UUID itemId) {

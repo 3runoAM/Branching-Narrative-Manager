@@ -163,7 +163,6 @@ public class StoryServiceTest {
             storyService.search(searchTerm, pageNumber, limit);
 
             verify(storyRepository, times(1)).searchStories(searchTerm, pageNumber, limit);
-
         }
     }
 
