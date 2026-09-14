@@ -35,7 +35,7 @@ public class ItemServiceTest {
         return ItemDTO.builder()
                 .name("Golden Key")
                 .description("A really shiny key, made of pure gold")
-                .suffix("")
+                .prefix("")
                 .decimalPlaces(0)
                 .tagGroup("key")
                 .storyId(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"))
@@ -47,7 +47,7 @@ public class ItemServiceTest {
         item.setId(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"));
         item.setName("Golden Key");
         item.setDescription("A really shiny key, made of pure gold");
-        item.setSuffix("");
+        item.setPrefix("");
         item.setDecimalPlaces(0);
         item.setTagGroup("key");
         return item;
@@ -57,7 +57,7 @@ public class ItemServiceTest {
         return MinimalItemDTO.builder()
                 .id(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"))
                 .name("Golden Key")
-                .suffix("")
+                .prefix("")
                 .tagGroup("key")
                 .build();
     }
