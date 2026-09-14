@@ -12,7 +12,7 @@ import java.util.UUID;
 public record ItemDTO(
         @NotBlank @Size(max = 80) String name,
         @Size(max = 200) String description,
-        @Size(max = 10) String suffix,
+        @Size(max = 10) String prefix,
         @NotNull @Max(2) Integer decimalPlaces,
         @Size(max = 10) String tagGroup,
         @NotNull UUID storyId
