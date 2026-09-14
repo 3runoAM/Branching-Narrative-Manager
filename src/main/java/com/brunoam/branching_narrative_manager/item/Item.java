@@ -36,7 +36,7 @@ public class Item {
     private String description;
 
     @Size(max = 10)
-    private String suffix;
+    private String prefix;
 
     @NotNull
     @Max(2)
