@@ -37,7 +37,7 @@ public class ItemRepositoryTest {
         Item goldKeyItem = new Item();
         goldKeyItem.setName("Gold Key");
         goldKeyItem.setDescription("A really shiny gold key");
-        goldKeyItem.setSuffix("");
+        goldKeyItem.setPrefix("");
         goldKeyItem.setDecimalPlaces(0);
         goldKeyItem.setTagGroup("Key");
         goldKeyItem.setStory(story);
@@ -46,7 +46,7 @@ public class ItemRepositoryTest {
         Item rubySwordItem = new Item();
         rubySwordItem.setName("Ruby Sword");
         rubySwordItem.setDescription("A beautiful sword with a ruby in the hilt");
-        rubySwordItem.setSuffix("");
+        rubySwordItem.setPrefix("");
         rubySwordItem.setDecimalPlaces(0);
         rubySwordItem.setTagGroup("Weapon");
         rubySwordItem.setStory(story);
@@ -81,7 +81,7 @@ public class ItemRepositoryTest {
 
             assertEquals("Gold Key", itemDTO.getName());
             assertEquals("A really shiny gold key", itemDTO.getDescription());
-            assertEquals("", itemDTO.getSuffix());
+            assertEquals("", itemDTO.getPrefix());
             assertEquals(0, itemDTO.getDecimalPlaces());
             assertEquals("Key", itemDTO.getTagGroup());
         }
