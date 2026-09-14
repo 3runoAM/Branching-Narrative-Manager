@@ -40,7 +40,7 @@ public class ItemRepositoryCustomTest {
         Item goldKeyItem = new Item();
         goldKeyItem.setName("Gold Key");
         goldKeyItem.setDescription("A really shiny gold key");
-        goldKeyItem.setSuffix("");
+        goldKeyItem.setPrefix("");
         goldKeyItem.setDecimalPlaces(0);
         goldKeyItem.setTagGroup("Key");
         goldKeyItem.setStory(story);
@@ -49,7 +49,7 @@ public class ItemRepositoryCustomTest {
         Item rubySwordItem = new Item();
         rubySwordItem.setName("Ruby Sword");
         rubySwordItem.setDescription("A beautiful sword with a ruby in the hilt");
-        rubySwordItem.setSuffix("");
+        rubySwordItem.setPrefix("");
         rubySwordItem.setDecimalPlaces(0);
         rubySwordItem.setTagGroup("Weapon");
         rubySwordItem.setStory(story);
