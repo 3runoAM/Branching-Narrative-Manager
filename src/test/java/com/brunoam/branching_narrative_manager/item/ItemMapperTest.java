@@ -20,7 +20,7 @@ public class ItemMapperTest {
         return ItemDTO.builder()
                 .name("Golden Key")
                 .description("A really shiny key, made of pure gold")
-                .suffix("")
+                .prefix("")
                 .decimalPlaces(0)
                 .tagGroup("key")
                 .storyId(UUID.fromString("2c689f48-711f-49f8-bc24-f6a5490c3879"))
@@ -32,7 +32,7 @@ public class ItemMapperTest {
         item.setId(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"));
         item.setName("Golden Key");
         item.setDescription("A really shiny key, made of pure gold");
-        item.setSuffix("");
+        item.setPrefix("");
         item.setDecimalPlaces(0);
         item.setTagGroup("key");
 
@@ -57,7 +57,7 @@ public class ItemMapperTest {
 
             assertEquals(itemDTO.name(), item.getName());
             assertEquals(itemDTO.description(), item.getDescription());
-            assertEquals(itemDTO.suffix(), item.getSuffix());
+            assertEquals(itemDTO.prefix(), item.getPrefix());
             assertEquals(itemDTO.decimalPlaces(), item.getDecimalPlaces());
             assertEquals(itemDTO.tagGroup(), item.getTagGroup());
             assertEquals(itemDTO.storyId(), item.getStory().getId());
@@ -74,7 +74,7 @@ public class ItemMapperTest {
             assertEquals(itemId, item.getId());
             assertEquals(itemDTO.name(), item.getName());
             assertEquals(itemDTO.description(), item.getDescription());
-            assertEquals(itemDTO.suffix(), item.getSuffix());
+            assertEquals(itemDTO.prefix(), item.getPrefix());
             assertEquals(itemDTO.decimalPlaces(), item.getDecimalPlaces());
             assertEquals(itemDTO.tagGroup(), item.getTagGroup());
             assertEquals(itemDTO.storyId(), item.getStory().getId());
@@ -108,7 +108,7 @@ public class ItemMapperTest {
 
             assertEquals(item.getName(), itemDTO.name());
             assertEquals(item.getDescription(), itemDTO.description());
-            assertEquals(item.getSuffix(), itemDTO.suffix());
+            assertEquals(item.getPrefix(), itemDTO.prefix());
             assertEquals(item.getDecimalPlaces(), itemDTO.decimalPlaces());
             assertEquals(item.getTagGroup(), itemDTO.tagGroup());
             assertEquals(item.getStory().getId(), itemDTO.storyId());

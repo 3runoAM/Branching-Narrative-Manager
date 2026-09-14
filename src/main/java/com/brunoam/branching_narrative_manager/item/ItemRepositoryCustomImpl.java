@@ -37,7 +37,7 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
                 MinimalItemDTO.class,
                 itemEntity.get("id"),
                 itemEntity.get("name"),
-                itemEntity.get("suffix"),
+                itemEntity.get("prefix"),
                 itemEntity.get("tagGroup")
         )).orderBy(criteriaBuilder.asc(itemEntity.get("name"))).where(predicates.toArray(new Predicate[0]));
 

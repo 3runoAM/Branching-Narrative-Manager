@@ -40,7 +40,7 @@ public class ItemControllerTest {
         return ItemDTO.builder()
                 .name("Golden Key")
                 .description("A really shiny key, made of pure gold")
-                .suffix("")
+                .prefix("")
                 .decimalPlaces(0)
                 .tagGroup("key")
                 .storyId(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"))
