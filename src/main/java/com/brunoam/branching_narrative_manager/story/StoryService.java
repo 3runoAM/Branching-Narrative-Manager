@@ -5,6 +5,8 @@ import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,7 +28,8 @@ class StoryService {
     public void createStory(CreateStoryDTO storyDTO) {
         Optional.ofNullable(storyDTO)
             .map(story -> {
-                var storyEntity = storyMapper.toEntity(storyDTO);
+                story.toBuilder().plot(cleanPlot(story.plot())).build();
+                var storyEntity = storyMapper.toEntity(story);
                 existsByIdAndTitle(null, storyEntity);
                 storyRepository.save(storyEntity);
                 return storyEntity;
@@ -58,6 +61,7 @@ class StoryService {
 
     public void updateStory(UpdateStoryDTO updateStoryDTO) {
         Optional.ofNullable(updateStoryDTO)
+            .map(story -> story.toBuilder().plot(cleanPlot(story.plot())).build())
             .map(storyMapper::toEntity)
             .map(story -> {
                 existsByIdAndTitle(story.getId(), story);
@@ -84,4 +88,7 @@ class StoryService {
             });
     }
 
+    private String cleanPlot(String plot) {
+        return Jsoup.clean(plot, Safelist.basic());
+    }
 }
