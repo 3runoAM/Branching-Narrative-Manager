@@ -6,6 +6,8 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -29,6 +31,7 @@ class ParagraphService {
                     validateAlreadyExistentParagraph(null, paragraphDTO);
                     return dto;
                 })
+                .map(dto -> dto.toBuilder().description(cleanDescription(dto.description())).build())
                 .map(paragraphMapper::toEntity)
                 .map(paragraphRepository::save)
                 .orElseThrow(() -> new IllegalArgumentException("ParagraphDTO cannot be null"));
@@ -37,6 +40,7 @@ class ParagraphService {
     public void updateParagraph(UUID paragraphId, ParagraphDTO paragraphDTO) {
         Optional.ofNullable(paragraphId)
                 .map(id -> {
+                    paragraphDTO.toBuilder().description(cleanDescription(paragraphDTO.description())).build();
                     validateAlreadyExistentParagraph(paragraphId, paragraphDTO);
                     Paragraph updatedParagraph = paragraphMapper.toEntity(paragraphId, paragraphDTO);
                     return paragraphRepository.save(updatedParagraph);
@@ -75,5 +79,9 @@ class ParagraphService {
                     }
                 }
             );
+    }
+
+    private String cleanDescription(String description) {
+        return Jsoup.clean(description, Safelist.basic());
     }
 }
