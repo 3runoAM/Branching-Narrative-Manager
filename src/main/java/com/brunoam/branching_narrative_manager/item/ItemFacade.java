@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.item;
 
+import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
@@ -25,7 +26,7 @@ public class ItemFacade {
         return itemService.getItem(itemId);
     }
 
-    public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStory(UUID storyId, SearchDTO searchDTO) {
+    public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStory(UUID storyId, ItemByStoryIdSearchDTO searchDTO) {
         return itemService.searchItemsByStory(storyId, searchDTO);
     }
 
