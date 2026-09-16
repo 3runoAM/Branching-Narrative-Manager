@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.item.controller;
 
 import com.brunoam.branching_narrative_manager.item.ItemFacade;
+import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
@@ -40,8 +41,8 @@ public class ItemController {
     }
 
     @PostMapping("/{storyId}/all")
-    public ResponseEntity<PageableResultDTO<List<MinimalItemDTO>>> searchItemsByStory(@PathVariable UUID storyId, @RequestBody SearchDTO searchDTO) {
-        log.info("Received request to get items for story with ID: {}", storyId);
+    public ResponseEntity<PageableResultDTO<List<MinimalItemDTO>>> searchItemsByStory(@PathVariable UUID storyId, @RequestBody ItemByStoryIdSearchDTO searchDTO) {
+        log.info("Received request to get items for story with ID: {}", searchDTO);
 
         PageableResultDTO<List<MinimalItemDTO>> items = itemFacade.searchItemsByStory(storyId, searchDTO);
 
