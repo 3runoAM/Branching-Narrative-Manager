@@ -32,7 +32,6 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
         Root<Item> itemEntity = criteriaQuery.from(Item.class);
         List<Predicate> predicates = getSearchPredicates(storyId, searchTerm, criteriaBuilder, itemEntity);
 
-
         criteriaQuery.select(criteriaBuilder.construct(
                 MinimalItemDTO.class,
                 itemEntity.get("id"),
@@ -42,11 +41,11 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
         )).orderBy(criteriaBuilder.asc(itemEntity.get("name"))).where(predicates.toArray(new Predicate[0]));
 
         List<MinimalItemDTO> results = Optional.ofNullable(limit)
-                .map(l -> entityManager.createQuery(criteriaQuery)
-                        .setFirstResult(repositoryUtils.getOffset(pageNumber, l))
-                        .setMaxResults(l)
-                        .getResultList())
-                .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
+            .map(l -> entityManager.createQuery(criteriaQuery)
+                .setFirstResult(repositoryUtils.getOffset(pageNumber, l))
+                .setMaxResults(l)
+                .getResultList())
+            .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
 
         Long totalCount = countSearch(storyId, searchTerm);
 
@@ -71,6 +70,7 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
         if (StringUtils.isNotBlank(searchTerm)) {
             predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("name")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
             predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("description")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
+            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("prefix")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
         }
         return predicates;
     }
