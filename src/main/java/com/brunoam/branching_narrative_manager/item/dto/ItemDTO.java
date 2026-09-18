@@ -10,11 +10,11 @@ import java.util.UUID;
 
 @Builder(toBuilder = true)
 public record ItemDTO(
+        @NotNull UUID storyId,
         @NotBlank @Size(max = 80) String name,
         @Size(max = 200) String description,
         @Size(max = 10) String prefix,
         @NotNull @Max(2) Integer decimalPlaces,
-        @Size(max = 10) String tagGroup,
-        @NotNull UUID storyId
+        @Size(max = 10) String tagGroup
 ) {
 }
