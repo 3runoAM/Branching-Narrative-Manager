@@ -48,32 +48,33 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
             .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
 
         Long totalCount = countSearch(storyId, searchTerm);
-
         return new PageableResultDTO<>(results, totalCount, pageNumber, limit);
     }
 
     private Long countSearch(UUID storyId, String searchTerm) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
-        Root<Item> paragraphEntity = countQuery.from(Item.class);
+        Root<Item> itemEntity = countQuery.from(Item.class);
 
-        countQuery.select(criteriaBuilder.count(paragraphEntity)).where(getSearchPredicates(storyId, searchTerm, criteriaBuilder, paragraphEntity).toArray(new Predicate[]{}));
+        countQuery.select(criteriaBuilder.count(itemEntity)).where(getSearchPredicates(storyId, searchTerm, criteriaBuilder, itemEntity).toArray(new Predicate[]{}));
 
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 
-    private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Item> paragraphEntity) {
+    private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Item> itemEntity) {
         List<Predicate> predicates = new ArrayList<>();
         if (storyId != null) {
-            predicates.add(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
+            predicates.add(criteriaBuilder.equal(itemEntity.get("story").get("id"), storyId));
         }
         if (StringUtils.isNotBlank(searchTerm)) {
-            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("name")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
-            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("description")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
-            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(paragraphEntity.get("prefix")), repositoryUtils.formarLike(searchTerm.toLowerCase())));
+            Predicate predicate = criteriaBuilder.or(
+                criteriaBuilder.like(criteriaBuilder.lower(itemEntity.get("name")), repositoryUtils.formarLike(searchTerm.toLowerCase())),
+                criteriaBuilder.like(criteriaBuilder.lower(itemEntity.get("description")), repositoryUtils.formarLike(searchTerm.toLowerCase())),
+                criteriaBuilder.like(criteriaBuilder.lower(itemEntity.get("prefix")), repositoryUtils.formarLike(searchTerm.toLowerCase())),
+                criteriaBuilder.like(criteriaBuilder.lower(itemEntity.get("tagGroup")), repositoryUtils.formarLike(searchTerm.toLowerCase()))
+            );
+            predicates.add(predicate);
         }
         return predicates;
     }
-
-
 }
