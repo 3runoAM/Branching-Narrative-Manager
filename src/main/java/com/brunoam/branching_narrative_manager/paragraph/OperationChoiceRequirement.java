@@ -1,4 +1,4 @@
-package com.brunoam.branching_narrative_manager.item;
+package com.brunoam.branching_narrative_manager.paragraph;
 
 enum OperationChoiceRequirement {
     EQUAL,
