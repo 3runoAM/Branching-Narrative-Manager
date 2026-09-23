@@ -1,7 +1,8 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
+import com.brunoam.branching_narrative_manager.item.Item;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,9 +18,13 @@ public class Requirement {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @Enumerated(EnumType.STRING)
-    private RequirementType type;
+    @NotNull
+    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private Item item;
 
-    @NotBlank
-    private String requirementRef;
+    @NotNull
+    private Long quantityNeeded;
+
+    @Enumerated(EnumType.STRING)
+    private OperationChoiceRequirement operationChoiceRequirement;
 }
