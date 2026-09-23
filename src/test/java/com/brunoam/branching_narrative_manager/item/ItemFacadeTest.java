@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.item;
 
+import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import org.junit.jupiter.api.DisplayName;
@@ -68,7 +69,7 @@ public class ItemFacadeTest {
     @DisplayName("Should call ItemService service when searching items by story")
     void searchItemsByStoryShould_CallServiceMethod_WhenSearchingItemsByStory() {
         UUID storyId = UUID.randomUUID();
-        SearchDTO searchDTO = new SearchDTO("Key", 1, 10);
+        ItemByStoryIdSearchDTO searchDTO = new ItemByStoryIdSearchDTO(storyId, "Key", 1, 10);
 
         itemFacade.searchItemsByStory(storyId, searchDTO);
 

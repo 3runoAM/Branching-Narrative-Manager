@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.item;
 
+import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
@@ -123,7 +124,7 @@ public class ItemServiceTest {
         @DisplayName("Should return PageableResultDTO when valid storyId and searchDTO are provided")
         void shouldReturnPageableResultDTOWhen_ValidStoryIdAndSearchDTOAreProvided() {
             UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
-            SearchDTO searchDTO = new SearchDTO("key", 1, 10);
+            ItemByStoryIdSearchDTO searchDTO = new ItemByStoryIdSearchDTO(storyId, "key", 1, 10);
             List<MinimalItemDTO> expectedItems = List.of(getValidMinimalStoryDTO());
             PageableResultDTO<List<MinimalItemDTO>> expectedResult = new PageableResultDTO<>(expectedItems, 1L, 1, 10);
 
@@ -134,8 +135,6 @@ public class ItemServiceTest {
             verify(itemRepository).searchItemsByStoryId(storyId, searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
             assertEquals(expectedResult, result);
         }
-
-
     }
 
     @Nested
