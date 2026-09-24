@@ -4,8 +4,8 @@ import com.brunoam.branching_narrative_manager.item.ItemFacade;
 import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,15 +38,6 @@ public class ItemController {
         ItemDTO item = itemFacade.getItem(itemId);
 
         return ResponseEntity.ok(item);
-    }
-
-    @GetMapping("/{storyId}/all-minimal")
-    public ResponseEntity<List<MinimalSelectItemDTO>> getAllMinimalItemsByStoryId(@PathVariable UUID storyId) {
-        log.info("Received request to get all minimal items for story with ID: {}", storyId);
-
-        List<MinimalSelectItemDTO> items = itemFacade.getAllMinimalItemsByStoryId(storyId);
-
-        return ResponseEntity.ok(items);
     }
 
     @PostMapping("/{storyId}/all")
