@@ -1,11 +1,14 @@
 package com.brunoam.branching_narrative_manager.paragraph.dto;
 
-import com.brunoam.branching_narrative_manager.paragraph.RequirementType;
+
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItem;
+import com.brunoam.branching_narrative_manager.paragraph.OperationChoiceRequirement;
 import lombok.Builder;
 
 @Builder(toBuilder = true)
 public record RequirementDTO(
-        RequirementType type,
-        String requirementRef
+        MinimalSelectItem item,
+        Long quantityNeeded,
+        OperationChoiceRequirement operationChoiceRequirement
 ) {
 }

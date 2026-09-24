@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
 
+import com.brunoam.branching_narrative_manager.item.Item;
 import com.brunoam.branching_narrative_manager.paragraph.dto.ChoiceDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -27,10 +28,14 @@ public class ChoiceMapperTest {
         choice.setDestinationNumber(1);
         choice.setDescription("Test Choice");
 
+        Item item = new Item();
+        item.setId(UUID.fromString(ID_B));
+        item.setName("Item test");
+
         Requirement requirement = new Requirement();
         requirement.setId(UUID.fromString(ID_B));
-        requirement.setType(RequirementType.HAS_ITEM);
-        requirement.setRequirementRef("Item A");
+        requirement.setOperationChoiceRequirement(OperationChoiceRequirement.EQUAL);
+        requirement.setItem(item);
 
         choice.setRequirements(List.of(requirement));
         return choice;
