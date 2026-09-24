@@ -3,8 +3,8 @@ package com.brunoam.branching_narrative_manager.item;
 import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
-import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +32,12 @@ class ItemService {
             .map(itemRepository::findItemById)
             .map(itemMapper::toDTO)
             .orElseThrow(() -> new IllegalArgumentException("Item not found for ID: " + itemId));
+    }
+
+    public List<MinimalSelectItemDTO> getAllMinimalItemsByStoryId(UUID storyId) {
+        return Optional.ofNullable(storyId)
+                .map(itemRepository::findAllMinimalItemsByStoryId)
+                .orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
 
     public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStory(UUID storyId, ItemByStoryIdSearchDTO searchDTO) {
@@ -63,6 +69,4 @@ class ItemService {
                 .map(itemRepository::countItemsByStoryId)
                 .orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
-
-
 }
