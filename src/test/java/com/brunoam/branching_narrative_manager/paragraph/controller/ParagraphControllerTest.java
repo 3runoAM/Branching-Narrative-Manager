@@ -156,7 +156,7 @@ public class ParagraphControllerTest {
             ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
                     .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationNumber(1).requirements(
                             List.of(RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItemDTO.builder().id(UUID.randomUUID()).name("Ref 1").build()).build(),
-                                    RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItemDTO.builder().id(UUID.randomUUID()).name("Ref 1").build()).build())).build()))
+                                    RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItemDTO.builder().id(UUID.randomUUID()).name("Ref 1").build()).build())).build())).build();
 
             mockMvc.perform(post(API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
