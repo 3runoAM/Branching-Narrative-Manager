@@ -19,7 +19,8 @@ public class Requirement {
     private UUID id;
 
     @NotNull
-    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "item_id", nullable = false)
     private Item item;
 
     @NotNull
