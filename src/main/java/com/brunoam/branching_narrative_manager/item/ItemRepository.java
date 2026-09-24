@@ -14,6 +14,6 @@ public interface ItemRepository extends JpaRepository<Item, UUID>, ItemRepositor
 
     Item findItemById(UUID id);
 
-    @Query("SELECT i.id, i.name FROM Item i WHERE i.story.id = :storyId")
+    @Query("SELECT new com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO(i.id, i.name) FROM Item i WHERE i.story.id = :storyId")
     List<MinimalSelectItemDTO> findAllMinimalItemsByStoryId(UUID storyId);
 }
