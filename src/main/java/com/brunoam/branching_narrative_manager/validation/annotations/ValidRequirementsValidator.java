@@ -17,8 +17,8 @@ public class ValidRequirementsValidator implements ConstraintValidator<ValidRequ
         context.disableDefaultConstraintViolation();
 
         choiceDTO.requirements().stream().reduce((firstReq, secondReq) -> {
-            if (firstReq.item().id().equals(secondReq.item().id())) {
-                context.buildConstraintViolationWithTemplate("Choice with destination title %s has requirements that are the same:\nRequirement1{\n\ttype:%s;\n\trequirementRef:%s\n}\nRequirement2{\n\ttype:%s;\n\trequirementRef:%s\n}".formatted(choiceDTO.destinationNumber(), firstReq.item().name(), firstReq.quantityNeeded(), secondReq.item().name(), secondReq.quantityNeeded()))
+            if (firstReq.itemId().equals(secondReq.itemId())) {
+                context.buildConstraintViolationWithTemplate("Choice with destination title %s has requirements that are the same:\nRequirement1{\n\ttype:%s;\n\trequirementRef:%s\n}\nRequirement2{\n\ttype:%s;\n\trequirementRef:%s\n}".formatted(choiceDTO.destinationNumber(), firstReq.itemId(), firstReq.quantityNeeded(), secondReq.itemId(), secondReq.quantityNeeded()))
                         .addPropertyNode("requirements")
                         .addConstraintViolation();
                 isValid.set(false);
