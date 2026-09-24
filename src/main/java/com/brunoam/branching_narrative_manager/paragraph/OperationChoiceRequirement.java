@@ -1,6 +1,6 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
-enum OperationChoiceRequirement {
+public enum OperationChoiceRequirement {
     EQUAL,
     GREATER_THEN,
     LESS_THEN,
