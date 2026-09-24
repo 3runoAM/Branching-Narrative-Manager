@@ -3,9 +3,8 @@ package com.brunoam.branching_narrative_manager.item;
 import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
-import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -40,5 +39,9 @@ public class ItemFacade {
 
     public Integer countItemsByStory(UUID storyId) {
         return itemService.countItemsByStory(storyId);
+    }
+
+    public List<MinimalSelectItemDTO> getAllMinimalItemsByStoryId(UUID storyId) {
+        return itemService.getAllMinimalItemsByStoryId(storyId);
     }
 }

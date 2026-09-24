@@ -1,7 +1,7 @@
 package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItem;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.story.Story;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -21,9 +21,9 @@ public interface ItemMapper {
     @Mapping(target = "story", source = "itemDTO.storyId", qualifiedByName = "storyIdToStory")
     Item toEntity(UUID itemId, ItemDTO itemDTO);
 
-    Item toItem(MinimalSelectItem item);
+    Item toItem(MinimalSelectItemDTO item);
 
-    MinimalSelectItem toMinimalSelectItem(Item item);
+    MinimalSelectItemDTO toMinimalSelectItem(Item item);
 
     @Named("storyIdToStory")
     default Story storyIdToStory(UUID storyId) {
