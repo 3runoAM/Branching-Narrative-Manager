@@ -21,10 +21,6 @@ public interface ItemMapper {
     @Mapping(target = "story", source = "itemDTO.storyId", qualifiedByName = "storyIdToStory")
     Item toEntity(UUID itemId, ItemDTO itemDTO);
 
-    Item toItem(MinimalSelectItemDTO item);
-
-    MinimalSelectItemDTO toMinimalSelectItem(Item item);
-
     @Named("storyIdToStory")
     default Story storyIdToStory(UUID storyId) {
         Story story = new Story();
