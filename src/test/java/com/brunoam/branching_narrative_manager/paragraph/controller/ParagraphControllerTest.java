@@ -1,7 +1,8 @@
 package com.brunoam.branching_narrative_manager.paragraph.controller;
 
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItem;
+import com.brunoam.branching_narrative_manager.paragraph.OperationChoiceRequirement;
 import com.brunoam.branching_narrative_manager.paragraph.ParagraphFacade;
-import com.brunoam.branching_narrative_manager.paragraph.RequirementType;
 import com.brunoam.branching_narrative_manager.paragraph.Type;
 import com.brunoam.branching_narrative_manager.paragraph.dto.ChoiceDTO;
 import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphDTO;
@@ -154,8 +155,8 @@ public class ParagraphControllerTest {
         void shouldReturnBadRequestWhenParagraphHasChoicesThatHaveTheSameRequirementReference() throws Exception {
             ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
                     .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationNumber(1).requirements(
-                            List.of(RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build(),
-                                    RequirementDTO.builder().type(RequirementType.HAS_ITEM).requirementRef("ref1").build())).build()))
+                            List.of(RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItem.builder().id("ref1").name("Ref 1").build()).build(),
+                                    RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItem.builder().id("ref1").name("Ref 1").build()).build())).build()))
                     .build();
 
             mockMvc.perform(post(API_URL)
