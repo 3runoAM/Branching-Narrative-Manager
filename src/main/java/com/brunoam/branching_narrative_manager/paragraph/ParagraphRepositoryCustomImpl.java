@@ -52,30 +52,47 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
     public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer searchNumber, Integer pageNumber, Integer limit) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Integer> criteriaQuery = criteriaBuilder.createQuery(Integer.class);
-
         Root<Choice> choiceEntity = criteriaQuery.from(Choice.class);
-        Subquery<Integer> subquery = criteriaQuery.subquery(Integer.class);
-        Root<Paragraph> paragraphEntity = subquery.from(Paragraph.class);
 
-        subquery.select(paragraphEntity.get("paragraphNumber"))
-                .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
+        Subquery<UUID> subqueryParagraphId = criteriaQuery.subquery(UUID.class);
+        Root<Paragraph> paragraphRoot = subqueryParagraphId.from(Paragraph.class);
 
-        subquery.select(paragraphEntity.get("paragraphNumber"));
+        subqueryParagraphId.select(paragraphRoot.get("id"))
+                .where(criteriaBuilder.equal(paragraphRoot.get("story").get("id"), storyId));
 
-        criteriaQuery.select(choiceEntity.get("destinationNumber")).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
+        Subquery<Integer> subqueryChoiceNumber = criteriaQuery.subquery(Integer.class);
+        paragraphRoot = subqueryChoiceNumber.from(Paragraph.class);
 
-        if(searchNumber != null && searchNumber > 0) {
-            criteriaQuery.where(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
-        }
+        subqueryChoiceNumber.select(paragraphRoot.get("paragraphNumber"))
+                .where(criteriaBuilder.equal(paragraphRoot.get("story").get("id"), storyId));
+
+        List<Predicate> predicates = getSearchPredicatesForOrphanChoices(criteriaBuilder, choiceEntity, subqueryParagraphId, subqueryChoiceNumber, searchNumber);
+
+        criteriaQuery.select(choiceEntity.get("destinationNumber"))
+                .distinct(true)
+                .where(predicates.toArray(new Predicate[0]));
 
         List<Integer> results = entityManager.createQuery(criteriaQuery)
-                        .setFirstResult(repositoryUtils.getOffset(pageNumber, limit))
-                        .setMaxResults(limit)
-                        .getResultList();
+                .setFirstResult(repositoryUtils.getOffset(pageNumber, limit))
+                .setMaxResults(limit)
+                .getResultList();
 
         Long elementCount = countOrphanChoices(storyId, searchNumber);
 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
+    }
+
+    private List<Predicate> getSearchPredicatesForOrphanChoices(CriteriaBuilder criteriaBuilder, Root<Choice> choiceEntity,  Subquery<UUID> subqueryParagraphId, Subquery<Integer> subqueryChoiceNumber, Integer searchNumber) {
+        List<Predicate> predicates = new ArrayList<>();
+
+        predicates.add(choiceEntity.get("paragraph").get("id").in(subqueryParagraphId));
+        predicates.add(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subqueryChoiceNumber)));
+
+        if (searchNumber != null && searchNumber > 0) {
+            predicates.add(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
+        }
+
+        return predicates;
     }
 
     private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Paragraph> paragraphEntity) {
@@ -110,10 +127,10 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         subquery.select(paragraphEntity.get("paragraphNumber"))
                 .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
 
-        if(searchNumber != null && searchNumber > 0) {
-            countQuery.select(criteriaBuilder.count(choiceEntity)).where(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
+        if (searchNumber != null && searchNumber > 0) {
+            countQuery.select(criteriaBuilder.count(choiceEntity)).distinct(true).where(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
         } else {
-            countQuery.select(criteriaBuilder.count(choiceEntity)).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
+            countQuery.select(criteriaBuilder.count(choiceEntity)).distinct(true).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
         }
 
         return entityManager.createQuery(countQuery).getSingleResult();
