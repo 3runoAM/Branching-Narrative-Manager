@@ -2,6 +2,7 @@ package com.brunoam.branching_narrative_manager.paragraph;
 
 import com.brunoam.branching_narrative_manager.item.Item;
 import com.brunoam.branching_narrative_manager.item.ItemMapper;
+import com.brunoam.branching_narrative_manager.paragraph.dto.FullRequirementDTO;
 import com.brunoam.branching_narrative_manager.paragraph.dto.RequirementDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -16,4 +17,6 @@ public interface RequirementMapper {
 
     @Mapping(target = "itemId", source = "item.id")
     RequirementDTO toDTO(Requirement requirement);
+
+    FullRequirementDTO toFullDTO(Requirement requirement);
 }

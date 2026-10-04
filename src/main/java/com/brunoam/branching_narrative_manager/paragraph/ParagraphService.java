@@ -54,6 +54,12 @@ class ParagraphService {
                 .orElseThrow(() -> new IllegalArgumentException("Paragraph with ID " + paragraphId + " does not exist"));
     }
 
+    public FullParagraphDTO getFullParagraphById(UUID paragraphId) {
+        return paragraphRepository.findById(paragraphId)
+                .map(paragraphMapper::toFullParagraphDTO)
+                .orElseThrow(() -> new IllegalArgumentException("Paragraph with ID " + paragraphId + " does not exist"));
+    }
+
     public PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(ParagraphByStoryIdSearchDTO searchDTO) {
         return paragraphRepository.searchParagraphsByStory(searchDTO.storyId(), searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
     }

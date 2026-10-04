@@ -11,6 +11,7 @@ import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public interface ItemMapper {
+    @Mapping(target = "itemId", source = "item.id")
     @Mapping(target = "storyId", source = "story.id")
     ItemDTO toDTO(Item item);
 

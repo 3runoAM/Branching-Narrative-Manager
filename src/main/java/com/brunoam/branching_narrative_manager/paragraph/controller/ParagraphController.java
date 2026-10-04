@@ -40,6 +40,17 @@ public class ParagraphController {
         return ResponseEntity.ok(paragraphDTO);
     }
 
+    @GetMapping("/{paragraphId}/full")
+    public ResponseEntity<FullParagraphDTO> getFullParagraphById(@Valid @PathVariable UUID paragraphId) {
+        log.info("Received request to get full paragraph with ID: {}", paragraphId);
+
+        FullParagraphDTO fullParagraphDTO = paragraphFacade.getFullParagraphById(paragraphId);
+
+        log.info("Returning full paragraph with ID: {}\n{}", paragraphId, fullParagraphDTO);
+
+        return ResponseEntity.ok(fullParagraphDTO);
+    }
+
     @PostMapping("/{storyId}/all")
     public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> searchParagraphsByStory(@PathVariable UUID storyId, @RequestBody ParagraphByStoryIdSearchDTO searchDTO) {
         log.info("Received request to get paragraphs for story with ID: {}", storyId);
