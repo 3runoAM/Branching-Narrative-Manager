@@ -37,4 +37,8 @@ public class ParagraphFacade {
     public void deleteParagraph(UUID paragraphId) {
         paragraphService.deleteParagraph(paragraphId);
     }
+
+    public FullParagraphDTO getFullParagraphById(UUID paragraphId) {
+        return paragraphService.getFullParagraphById(paragraphId);
+    }
 }
