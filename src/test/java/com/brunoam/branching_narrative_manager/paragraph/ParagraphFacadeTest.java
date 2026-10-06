@@ -85,4 +85,12 @@ class ParagraphFacadeTest {
 
         verify(paragraphService, times(1)).deleteParagraph(any());
     }
+
+    @Test
+    @DisplayName("Should call ParagraphService service when getting a full paragraph by id")
+    void getFullParagraphByIdCallsServiceMethodWhenGettingAFullParagraphById() {
+        paragraphFacade.getFullParagraphById(any());
+
+        verify(paragraphService, times(1)).getFullParagraphById(any());
+    }
 }
