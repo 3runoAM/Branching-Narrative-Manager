@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
+import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.paragraph.dto.*;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +53,39 @@ class ParagraphServiceTest {
         choice.setParagraph(paragraph);
         paragraph.setChoices(List.of(choice));
         return paragraph;
+    }
+
+    private FullParagraphDTO getValidFullParagraphDTO() {
+        UUID storyId = UUID.fromString("52bfe6cf-5fe9-44d9-b048-ae76f9ec4ade");
+        ItemDTO itemDTO = ItemDTO.builder()
+                .storyId(storyId)
+                .itemId(UUID.fromString("074bf77e-4320-4592-9a39-db26db7127fd"))
+                .name("Test Item")
+                .decimalPlaces(0)
+                .description("Test Item Description")
+                .build();
+
+        FullRequirementDTO requirementDTO = FullRequirementDTO.builder()
+                .item(itemDTO)
+                .quantityNeeded(1L)
+                .operationChoiceRequirement(OperationChoiceRequirement.EQUAL)
+                .build();
+
+        FullChoiceDTO choiceDTO = FullChoiceDTO.builder()
+                .description("Test CHOICE")
+                .destinationNumber(2)
+                .requirements(List.of(requirementDTO))
+                .build();
+
+        FullParagraphDTO fullParagraphDTO = FullParagraphDTO.builder()
+                .storyId(storyId)
+                .paragraphNumber(1)
+                .description("Description test")
+                .choices(List.of(choiceDTO))
+                .type(Type.STORY)
+                .build();
+
+        return fullParagraphDTO;
     }
 
     @Nested
@@ -205,6 +239,36 @@ class ParagraphServiceTest {
             var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.deleteParagraph(paragraphId));
 
             assertEquals("Paragraph ID cannot be null", exception.getMessage());
+        }
+    }
+
+    @Nested
+    class getFullParagraphById {
+        @Test
+        @DisplayName("Should return the full paragraph when it exists")
+        void getFullParagraphByIdShouldReturnFullParagraph() {
+            UUID paragraphId = UUID.randomUUID();
+            Paragraph paragraph = getValidParagraph();
+            FullParagraphDTO fullParagraphDTO = getValidFullParagraphDTO();
+
+            when(paragraphRepository.findById(paragraphId)).thenReturn(Optional.of(paragraph));
+            when(paragraphMapper.toFullParagraphDTO(paragraph)).thenReturn(fullParagraphDTO);
+
+            var result = paragraphService.getFullParagraphById(paragraphId);
+
+            assertEquals(fullParagraphDTO, result);
+        }
+
+        @Test
+        @DisplayName("Should throw an exception when the paragraph does not exist")
+        void getFullParagraphByIdShouldThrowExceptionWhenNotFound() {
+            UUID paragraphId = UUID.randomUUID();
+
+            when(paragraphRepository.findById(paragraphId)).thenReturn(Optional.empty());
+
+            var exception = assertThrows(IllegalArgumentException.class, () -> paragraphService.getFullParagraphById(paragraphId));
+
+            assertEquals("Paragraph with ID " + paragraphId + " does not exist", exception.getMessage());
         }
     }
 }

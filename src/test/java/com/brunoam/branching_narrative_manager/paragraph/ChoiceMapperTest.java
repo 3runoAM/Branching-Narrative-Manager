@@ -88,7 +88,6 @@ public class ChoiceMapperTest {
         }
     }
 
-
     @Nested
     class toEntity {
         @Test

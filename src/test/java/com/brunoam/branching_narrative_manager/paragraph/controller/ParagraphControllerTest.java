@@ -1,6 +1,5 @@
 package com.brunoam.branching_narrative_manager.paragraph.controller;
 
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.paragraph.OperationChoiceRequirement;
 import com.brunoam.branching_narrative_manager.paragraph.ParagraphFacade;
 import com.brunoam.branching_narrative_manager.paragraph.Type;
@@ -155,8 +154,8 @@ public class ParagraphControllerTest {
         void shouldReturnBadRequestWhenParagraphHasChoicesThatHaveTheSameRequirementReference() throws Exception {
             ParagraphDTO paragraphDTO = getValidParagraphDTO().toBuilder()
                     .choices(List.of(ChoiceDTO.builder().description("Test CHOICE 1").destinationNumber(1).requirements(
-                            List.of(RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItemDTO.builder().id(UUID.randomUUID()).name("Ref 1").build()).build(),
-                                    RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).item(MinimalSelectItemDTO.builder().id(UUID.randomUUID()).name("Ref 1").build()).build())).build())).build();
+                            List.of(RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).itemId(UUID.randomUUID()).quantityNeeded(1L).build(),
+                                    RequirementDTO.builder().operationChoiceRequirement(OperationChoiceRequirement.EQUAL).itemId(UUID.randomUUID()).quantityNeeded(1L).build())).build())).build();
 
             mockMvc.perform(post(API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
@@ -311,6 +310,31 @@ public class ParagraphControllerTest {
             ).andExpect(status().isUnprocessableContent());
 
             verify(paragraphFacade, times(0)).deleteParagraph(any());
+        }
+    }
+
+    @Nested
+    class getFullParagraphById {
+        @Test
+        @DisplayName("Should return OK when getting a full paragraph by id with valid data")
+        void getFullParagraphByIdReturnsOkWhenDataIsValid() throws Exception {
+            mockMvc.perform(get(API_URL + "/{paragraphId}/full", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isOk());
+
+            verify(paragraphFacade, times(1)).getFullParagraphById(any());
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when getting a full paragraph by id with invalid UUID")
+        void getFullParagraphByIdReturnsUnprocessableEntityWhenUUIDIsInvalid() throws Exception {
+            mockMvc.perform(get(API_URL + "/{paragraphId}/full", "invalid-uuid")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}")
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(paragraphFacade, times(0)).getFullParagraphById(any());
         }
     }
 }

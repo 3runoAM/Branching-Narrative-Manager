@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.item;
 import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
 import org.junit.jupiter.api.DisplayName;
@@ -220,6 +221,32 @@ public class ItemServiceTest {
             var exception = assertThrows(IllegalArgumentException.class, () -> itemService.countItemsByStory(null));
 
             verify(itemRepository, never()).countItemsByStoryId(any(UUID.class));
+            assertEquals("Story ID cannot be null", exception.getMessage());
+        }
+    }
+
+    @Nested
+    class getAllMinimalItemsByStoryId {
+        @Test
+        @DisplayName("Should return a list of MinimalSelectItemDTO when valid storyId is provided")
+        void shouldReturnListOfMinimalItemDTOWhen_ValidStoryIdIsProvided() {
+            UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
+            List<MinimalSelectItemDTO> expectedItems = List.of(new MinimalSelectItemDTO(UUID.randomUUID(), "Golden Key"));
+
+            when(itemRepository.findAllMinimalItemsByStoryId(storyId)).thenReturn(expectedItems);
+
+            List<MinimalSelectItemDTO> result = itemService.getAllMinimalItemsByStoryId(storyId);
+
+            verify(itemRepository).findAllMinimalItemsByStoryId(storyId);
+            assertEquals(expectedItems, result);
+        }
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when null storyId is provided")
+        void shouldThrowIllegalArgumentExceptionWhen_NullStoryIdIsProvided() {
+            var exception = assertThrows(IllegalArgumentException.class, () -> itemService.getAllMinimalItemsByStoryId(null));
+
+            verify(itemRepository, never()).findAllMinimalItemsByStoryId(any(UUID.class));
             assertEquals("Story ID cannot be null", exception.getMessage());
         }
     }

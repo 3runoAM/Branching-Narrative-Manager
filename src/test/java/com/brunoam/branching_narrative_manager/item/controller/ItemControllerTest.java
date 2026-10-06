@@ -212,4 +212,30 @@ public class ItemControllerTest {
             verify(itemFacade, never()).deleteItem(any());
         }
     }
+
+    @Nested
+    class getAllMinimalItemsByStoryId {
+        @Test
+        @DisplayName("Should return ok when storyId is valid")
+        void shouldReturnOk_WhenStoryIdIsValid() throws Exception {
+            UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
+
+            mockMvc.perform(get(API_URL + "/{storyId}/all-minimal", storyId)
+                    .contentType(MediaType.APPLICATION_JSON)
+            ).andExpect(status().isOk());
+
+            verify(itemFacade, times(1)).getAllMinimalItemsByStoryId(eq(storyId));
+        }
+
+        @Test
+        @DisplayName("Should return unprocessable entity when storyId is invalid")
+        void shouldReturnUnprocessableEntity_WhenStoryIdIsInvalid() throws Exception {
+
+            mockMvc.perform(get(API_URL + "/{storyId}/all-minimal", "123456")
+                    .contentType(MediaType.APPLICATION_JSON)
+            ).andExpect(status().isUnprocessableContent());
+
+            verify(itemFacade, never()).getAllMinimalItemsByStoryId(any());
+        }
+    }
 }
