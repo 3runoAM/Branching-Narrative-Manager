@@ -95,4 +95,14 @@ public class ItemFacadeTest {
 
         verify(itemService, times(1)).countItemsByStory(storyId);
     }
+
+    @Test
+    @DisplayName("Should call ItemService service when getting all minimal items by story id")
+    void getAllMinimalItemsByStoryIdShould_CallServiceMethod_WhenGettingAllMinimalItemsByStoryId() {
+        UUID storyId = UUID.randomUUID();
+
+        itemFacade.getAllMinimalItemsByStoryId(storyId);
+
+        verify(itemService, times(1)).getAllMinimalItemsByStoryId(storyId);
+    }
 }
