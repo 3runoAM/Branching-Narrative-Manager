@@ -1,10 +1,12 @@
 package com.brunoam.branching_narrative_manager.exception;
 
 import jakarta.validation.ValidationException;
+import jakarta.validation.executable.ValidateOnExecution;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -48,6 +50,13 @@ public class GlobalExceptionHandler {
         log.error("Type Mismatch Error: {}", ex.getMessage());
 
         return new ResponseEntity<>("Type Mismatch Error: " + ex.getMessage(), HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<String> handleBadCredentialsException(BadCredentialsException ex) {
+        log.error("Authentication Error: {}", ex.getMessage());
+
+        return new ResponseEntity<>("Authentication Error: " + ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(Exception.class)
