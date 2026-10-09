@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.story.Story;
+import com.brunoam.branching_narrative_manager.user.Users;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
@@ -48,4 +49,8 @@ public class Item {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "story_id", nullable = false, updatable = false)
     private Story story;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private Users users;
 }

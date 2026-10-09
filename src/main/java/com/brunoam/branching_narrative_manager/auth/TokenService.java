@@ -1,5 +1,7 @@
 package com.brunoam.branching_narrative_manager.auth;
 
+import com.brunoam.branching_narrative_manager.user.UserRepository;
+import com.brunoam.branching_narrative_manager.user.Users;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -18,14 +20,18 @@ import java.time.temporal.ChronoUnit;
 public class TokenService {
 
     private final JwtEncoder encoder;
+    private final UserRepository userRepository;
 
     public String generate(Authentication auth) {
+        Users user = userRepository.findByEmail(auth.getName())
+                .orElseThrow(() -> new IllegalStateException("User not found"));
+
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("branching-narrative-manager")
                 .issuedAt(now)
                 .expiresAt(now.plus(1, ChronoUnit.HOURS))
-                .subject(auth.getName())
+                .subject(user.getId().toString())
                 .claim("roles", auth.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority).toList())
                 .build();
