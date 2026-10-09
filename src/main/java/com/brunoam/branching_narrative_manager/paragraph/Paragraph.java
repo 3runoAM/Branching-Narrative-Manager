@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
 import com.brunoam.branching_narrative_manager.story.Story;
+import com.brunoam.branching_narrative_manager.user.Users;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -44,10 +45,14 @@ public class Paragraph {
     private List<Choice> choices;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "story_id", nullable = false)
+    @JoinColumn(name = "story_id", nullable = false, updatable = false)
     private Story story;
 
     @NotNull
     @Enumerated(EnumType.STRING)
     private Type type;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private Users users;
 }

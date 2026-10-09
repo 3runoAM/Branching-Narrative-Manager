@@ -23,11 +23,11 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
     private final RepositoryUtils repositoryUtils;
 
     @Override
-    public PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(UUID storyId, String searchTerm, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<MinimalParagraphDTO>> searchParagraphsByStory(UUID storyId, String searchTerm, Integer pageNumber, Integer limit, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<MinimalParagraphDTO> criteriaQuery = criteriaBuilder.createQuery(MinimalParagraphDTO.class);
         Root<Paragraph> paragraphEntity = criteriaQuery.from(Paragraph.class);
-        List<Predicate> predicates = getSearchPredicates(storyId, searchTerm, criteriaBuilder, paragraphEntity);
+        List<Predicate> predicates = getSearchPredicates(storyId, searchTerm, criteriaBuilder, paragraphEntity, userId);
 
         criteriaQuery.select(criteriaBuilder.construct(
                 MinimalParagraphDTO.class,
@@ -43,13 +43,13 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
                         .getResultList())
                 .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
 
-        Long elementCount = countSearch(storyId, searchTerm);
+        Long elementCount = countSearch(storyId, searchTerm, userId);
 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
     }
 
     @Override
-    public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer searchNumber, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<Integer>> searchOrphanChoicesByStory(UUID storyId, Integer searchNumber, Integer pageNumber, Integer limit, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Integer> criteriaQuery = criteriaBuilder.createQuery(Integer.class);
         Root<Choice> choiceEntity = criteriaQuery.from(Choice.class);
@@ -66,7 +66,7 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         subqueryChoiceNumber.select(paragraphRoot.get("paragraphNumber"))
                 .where(criteriaBuilder.equal(paragraphRoot.get("story").get("id"), storyId));
 
-        List<Predicate> predicates = getSearchPredicatesForOrphanChoices(criteriaBuilder, choiceEntity, subqueryParagraphId, subqueryChoiceNumber, searchNumber);
+        List<Predicate> predicates = getSearchPredicatesForOrphanChoices(criteriaBuilder, choiceEntity, subqueryParagraphId, subqueryChoiceNumber, searchNumber, userId);
 
         criteriaQuery.select(choiceEntity.get("destinationNumber"))
                 .distinct(true)
@@ -77,14 +77,14 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
                 .setMaxResults(limit)
                 .getResultList();
 
-        Long elementCount = countOrphanChoices(storyId, searchNumber);
+        Long elementCount = countOrphanChoices(storyId, searchNumber, userId);
 
         return new PageableResultDTO<>(results, elementCount, pageNumber, limit);
     }
 
-    private List<Predicate> getSearchPredicatesForOrphanChoices(CriteriaBuilder criteriaBuilder, Root<Choice> choiceEntity,  Subquery<UUID> subqueryParagraphId, Subquery<Integer> subqueryChoiceNumber, Integer searchNumber) {
+    private List<Predicate> getSearchPredicatesForOrphanChoices(CriteriaBuilder criteriaBuilder, Root<Choice> choiceEntity,  Subquery<UUID> subqueryParagraphId, Subquery<Integer> subqueryChoiceNumber, Integer searchNumber, UUID userId) {
         List<Predicate> predicates = new ArrayList<>();
-
+        predicates.add(criteriaBuilder.equal(choiceEntity.get("paragraph").get("users").get("id"), userId));
         predicates.add(choiceEntity.get("paragraph").get("id").in(subqueryParagraphId));
         predicates.add(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subqueryChoiceNumber)));
 
@@ -95,8 +95,9 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         return predicates;
     }
 
-    private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Paragraph> paragraphEntity) {
+    private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Paragraph> paragraphEntity, UUID userId) {
         List<Predicate> predicates = new ArrayList<>();
+        predicates.add(criteriaBuilder.equal(paragraphEntity.get("users").get("id"), userId));
         if (storyId != null) {
             predicates.add(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
         }
@@ -107,31 +108,36 @@ public class ParagraphRepositoryCustomImpl implements ParagraphRepositoryCustom 
         return predicates;
     }
 
-    private Long countSearch(UUID storyId, String searchTerm) {
+    private Long countSearch(UUID storyId, String searchTerm, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
         Root<Paragraph> paragraphEntity = countQuery.from(Paragraph.class);
 
-        countQuery.select(criteriaBuilder.count(paragraphEntity)).where(getSearchPredicates(storyId, searchTerm, criteriaBuilder, paragraphEntity).toArray(new Predicate[]{}));
+        countQuery.select(criteriaBuilder.count(paragraphEntity)).where(getSearchPredicates(storyId, searchTerm, criteriaBuilder, paragraphEntity, userId).toArray(new Predicate[]{}));
 
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 
-    private Long countOrphanChoices(UUID storyId, Integer searchNumber) {
+    private Long countOrphanChoices(UUID storyId, Integer searchNumber, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
         Root<Choice> choiceEntity = countQuery.from(Choice.class);
-        Subquery<Integer> subquery = countQuery.subquery(Integer.class);
-        Root<Paragraph> paragraphEntity = subquery.from(Paragraph.class);
 
-        subquery.select(paragraphEntity.get("paragraphNumber"))
-                .where(criteriaBuilder.equal(paragraphEntity.get("story").get("id"), storyId));
+        Subquery<UUID> subqueryParagraphId = countQuery.subquery(UUID.class);
+        Root<Paragraph> paragraphRoot = subqueryParagraphId.from(Paragraph.class);
+        subqueryParagraphId.select(paragraphRoot.get("id"))
+                .where(criteriaBuilder.equal(paragraphRoot.get("story").get("id"), storyId));
 
-        if (searchNumber != null && searchNumber > 0) {
-            countQuery.select(criteriaBuilder.count(choiceEntity)).distinct(true).where(criteriaBuilder.equal(choiceEntity.get("destinationNumber"), searchNumber));
-        } else {
-            countQuery.select(criteriaBuilder.count(choiceEntity)).distinct(true).where(criteriaBuilder.not(choiceEntity.get("destinationNumber").in(subquery)));
-        }
+        Subquery<Integer> subqueryChoiceNumber = countQuery.subquery(Integer.class);
+        paragraphRoot = subqueryChoiceNumber.from(Paragraph.class);
+        subqueryChoiceNumber.select(paragraphRoot.get("paragraphNumber"))
+                .where(criteriaBuilder.equal(paragraphRoot.get("story").get("id"), storyId));
+
+        List<Predicate> predicates = getSearchPredicatesForOrphanChoices(
+                criteriaBuilder, choiceEntity, subqueryParagraphId, subqueryChoiceNumber, searchNumber, userId);
+
+        countQuery.select(criteriaBuilder.countDistinct(choiceEntity.get("destinationNumber")))
+                .where(predicates.toArray(new Predicate[0]));
 
         return entityManager.createQuery(countQuery).getSingleResult();
     }
