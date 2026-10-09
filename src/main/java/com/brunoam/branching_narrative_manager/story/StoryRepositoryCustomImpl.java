@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -25,11 +26,11 @@ public class StoryRepositoryCustomImpl implements StoryRepositoryCustom {
     private final RepositoryUtils repositoryUtils;
 
     @Override
-    public PageableResultDTO<List<MinimalStoryDTO>> searchStories(String searchTerm, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<MinimalStoryDTO>> searchStories(String searchTerm, Integer pageNumber, Integer limit, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<MinimalStoryDTO> criteriaQuery = criteriaBuilder.createQuery(MinimalStoryDTO.class);
         Root<Story> storyEntity = criteriaQuery.from(Story.class);
-        List<Predicate> predicates = getSearchPredicates(searchTerm, criteriaBuilder, storyEntity);
+        List<Predicate> predicates = getSearchPredicates(searchTerm, criteriaBuilder, storyEntity, userId);
 
         criteriaQuery.select(criteriaBuilder.construct(
                 MinimalStoryDTO.class,
@@ -43,25 +44,26 @@ public class StoryRepositoryCustomImpl implements StoryRepositoryCustom {
                         .setMaxResults(l).getResultList())
                 .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
 
-        Long elementCount = countSearch(searchTerm);
+        Long elementCount = countSearch(searchTerm, userId);
 
         return new PageableResultDTO<>(result, elementCount, pageNumber, limit);
     }
 
-    private List<Predicate> getSearchPredicates(String searchTerm, CriteriaBuilder criteriaBuilder, Root<Story> storyEntity) {
+    private List<Predicate> getSearchPredicates(String searchTerm, CriteriaBuilder criteriaBuilder, Root<Story> storyEntity, UUID userId) {
         List<Predicate> predicates = new ArrayList<>();
+        predicates.add(criteriaBuilder.equal(storyEntity.get("users").get("id"), userId));
         if (StringUtils.isNotBlank(searchTerm)) {
             predicates.add(criteriaBuilder.like(criteriaBuilder.lower(storyEntity.get("title")),  repositoryUtils.formarLike(searchTerm.toLowerCase())));
         }
         return predicates;
     }
 
-    private Long countSearch(String searchTerm) {
+    private Long countSearch(String searchTerm, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
         Root<Story> storyEntity = countQuery.from(Story.class);
 
-        countQuery.select(criteriaBuilder.count(storyEntity)).where(getSearchPredicates(searchTerm, criteriaBuilder, storyEntity).toArray(new Predicate[]{}));
+        countQuery.select(criteriaBuilder.count(storyEntity)).where(getSearchPredicates(searchTerm, criteriaBuilder, storyEntity, userId).toArray(new Predicate[]{}));
 
         return entityManager.createQuery(countQuery).getSingleResult();
     }

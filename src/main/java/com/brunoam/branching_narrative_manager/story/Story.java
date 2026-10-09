@@ -1,8 +1,7 @@
-
 package com.brunoam.branching_narrative_manager.story;
 
-
 import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
+import com.brunoam.branching_narrative_manager.user.Users;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -24,8 +23,7 @@ public class Story {
     @EqualsAndHashCode.Include
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
-
-    @Column(unique = true)
+    
     @NotBlank
     private String title;
 
@@ -36,4 +34,8 @@ public class Story {
 
     @OneToMany(mappedBy = "story", cascade = CascadeType.REMOVE)
     private List<Paragraph> paragraphs;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private Users users;
 }
