@@ -10,5 +10,5 @@ import java.util.UUID;
 
 @Repository
 public interface ItemRepositoryCustom {
-    PageableResultDTO<List<MinimalItemDTO>> searchItemsByStoryId(UUID storyId, String searchTerm, Integer pageNumber, Integer limit);
+    PageableResultDTO<List<MinimalItemDTO>> searchItemsByStoryId(UUID storyId, String searchTerm, Integer pageNumber, Integer limit, UUID userId);
 }

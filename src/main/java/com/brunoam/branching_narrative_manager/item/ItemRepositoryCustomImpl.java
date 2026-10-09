@@ -26,11 +26,11 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
     private final RepositoryUtils repositoryUtils;
 
     @Override
-    public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStoryId(UUID storyId, String searchTerm, Integer pageNumber, Integer limit) {
+    public PageableResultDTO<List<MinimalItemDTO>> searchItemsByStoryId(UUID storyId, String searchTerm, Integer pageNumber, Integer limit, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<MinimalItemDTO> criteriaQuery = criteriaBuilder.createQuery(MinimalItemDTO.class);
         Root<Item> itemEntity = criteriaQuery.from(Item.class);
-        List<Predicate> predicates = getSearchPredicates(storyId, searchTerm, criteriaBuilder, itemEntity);
+        List<Predicate> predicates = getSearchPredicates(storyId, searchTerm, criteriaBuilder, itemEntity, userId);
 
         criteriaQuery.select(criteriaBuilder.construct(
                 MinimalItemDTO.class,
@@ -47,22 +47,23 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
                 .getResultList())
             .orElseGet(() -> entityManager.createQuery(criteriaQuery).getResultList());
 
-        Long totalCount = countSearch(storyId, searchTerm);
+        Long totalCount = countSearch(storyId, searchTerm, userId);
         return new PageableResultDTO<>(results, totalCount, pageNumber, limit);
     }
 
-    private Long countSearch(UUID storyId, String searchTerm) {
+    private Long countSearch(UUID storyId, String searchTerm, UUID userId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
         Root<Item> itemEntity = countQuery.from(Item.class);
 
-        countQuery.select(criteriaBuilder.count(itemEntity)).where(getSearchPredicates(storyId, searchTerm, criteriaBuilder, itemEntity).toArray(new Predicate[]{}));
+        countQuery.select(criteriaBuilder.count(itemEntity)).where(getSearchPredicates(storyId, searchTerm, criteriaBuilder, itemEntity, userId).toArray(new Predicate[]{}));
 
         return entityManager.createQuery(countQuery).getSingleResult();
     }
 
-    private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Item> itemEntity) {
+    private List<Predicate> getSearchPredicates(UUID storyId, String searchTerm, CriteriaBuilder criteriaBuilder, Root<Item> itemEntity, UUID userId) {
         List<Predicate> predicates = new ArrayList<>();
+        predicates.add(criteriaBuilder.equal(itemEntity.get("users").get("id"), userId));
         if (storyId != null) {
             predicates.add(criteriaBuilder.equal(itemEntity.get("story").get("id"), storyId));
         }
