@@ -2,6 +2,7 @@ package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
 import com.brunoam.branching_narrative_manager.story.Story;
+import com.brunoam.branching_narrative_manager.user.Users;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -10,8 +11,8 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,9 +30,15 @@ public class ItemRepositoryTest {
     private RepositoryUtils repositoryUtils;
 
     private Map<String, UUID> buildDataBase() {
+        Users user = new Users();
+        user.setEmail("user@email.com");
+        user.setPassword("password123456");
+        entityManager.persistAndFlush(user);
+
         Story story = new Story();
         story.setTitle("Story");
         story.setPlot("Story Plot");
+        story.setUsers(user);
         entityManager.persistAndFlush(story);
 
         Item goldKeyItem = new Item();
@@ -41,6 +48,7 @@ public class ItemRepositoryTest {
         goldKeyItem.setDecimalPlaces(0);
         goldKeyItem.setTagGroup("Key");
         goldKeyItem.setStory(story);
+        goldKeyItem.setUsers(user);
         entityManager.persistAndFlush(goldKeyItem);
 
         Item rubySwordItem = new Item();
@@ -50,9 +58,11 @@ public class ItemRepositoryTest {
         rubySwordItem.setDecimalPlaces(0);
         rubySwordItem.setTagGroup("Weapon");
         rubySwordItem.setStory(story);
+        rubySwordItem.setUsers(user);
         entityManager.persistAndFlush(rubySwordItem);
 
-        return Map.of("storyID", story.getId(),
+        return Map.of("userID", user.getId(),
+                "storyID", story.getId(),
                 "goldKeyItemID", goldKeyItem.getId(),
                 "rubySwordItemID", rubySwordItem.getId());
     }
@@ -62,9 +72,11 @@ public class ItemRepositoryTest {
         @Test
         @DisplayName("Should return the correct count of items for a given story ID")
         void shouldReturnTheCorrectCountOfItemsForAGivenStoryID() {
-            UUID storyID = buildDataBase().get("storyID");
+            Map<String, UUID> dataIds = buildDataBase();
+            UUID storyId = dataIds.get("storyID");
+            UUID userId = dataIds.get("userID");
 
-            Integer count = ItemRepository.countItemsByStoryId(storyID);
+            Integer count = ItemRepository.countItemsByStoryIdAndUsersId(storyId, userId);
 
             assertEquals(2, count);
         }
@@ -75,15 +87,18 @@ public class ItemRepositoryTest {
         @Test
         @DisplayName("Should return the correct item for a given item ID")
         void shouldReturnTheCorrectItemForAGivenItemID() {
-            UUID keyItemID = buildDataBase().get("goldKeyItemID");
+            Map<String, UUID> dataIds = buildDataBase();
+            UUID keyItemID = dataIds.get("goldKeyItemID");
+            UUID userId = dataIds.get("userID");
 
-            Item itemDTO = ItemRepository.findItemById(keyItemID);
+            Optional<Item> itemDTO = ItemRepository.findItemByIdAndUsersId(keyItemID, userId);
 
-            assertEquals("Gold Key", itemDTO.getName());
-            assertEquals("A really shiny gold key", itemDTO.getDescription());
-            assertEquals("", itemDTO.getPrefix());
-            assertEquals(0, itemDTO.getDecimalPlaces());
-            assertEquals("Key", itemDTO.getTagGroup());
+            assertTrue(itemDTO.isPresent());
+            assertEquals("Gold Key", itemDTO.get().getName());
+            assertEquals("A really shiny gold key", itemDTO.get().getDescription());
+            assertEquals("", itemDTO.get().getPrefix());
+            assertEquals(0, itemDTO.get().getDecimalPlaces());
+            assertEquals("Key", itemDTO.get().getTagGroup());
         }
     }
 }
