@@ -1,17 +1,21 @@
 package com.brunoam.branching_narrative_manager.story;
 
 import com.brunoam.branching_narrative_manager.item.ItemFacade;
+import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.story.dto.CreateStoryDTO;
 import com.brunoam.branching_narrative_manager.story.dto.MinimalStoryDTO;
 import com.brunoam.branching_narrative_manager.story.dto.StoryDashboardDTO;
 import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
+import com.brunoam.branching_narrative_manager.user.UserRepository;
+import com.brunoam.branching_narrative_manager.user.Users;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
@@ -38,23 +42,38 @@ public class StoryServiceTest {
     @Mock
     private StoryMapper storyMapper;
 
+    @Mock
+    private UserRepository userRepository;
+
     private Story getStoryEntity() {
+        Users user = new Users();
+        user.setId(UUID.fromString("6120665c-9aee-431a-9818-d9c361633747"));
+        user.setEmail("user@email.com");
+        user.setPassword("password123456");
+
         Story story = new Story();
 
         story.setId(UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057"));
         story.setTitle("Valid Title");
         story.setPlot("Valid Plot Summary");
         story.setParagraphs(List.of());
+        story.setUsers(user);
 
         return story;
     }
 
     private Story getUpdatedStoryEntity() {
+        Users user = new Users();
+        user.setId(UUID.fromString("6120665c-9aee-431a-9818-d9c361633747"));
+        user.setEmail("user@email.com");
+        user.setPassword("password123456");
+
         Story story = new Story();
 
         story.setId(UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057"));
         story.setTitle("Updated Title");
         story.setPlot("Updated Plot Summary");
+        story.setUsers(user);
 
         return story;
     }
@@ -70,14 +89,21 @@ public class StoryServiceTest {
         void shouldCreateStory_WhenValidDataIsProvided() {
             CreateStoryDTO storyDTO = getValidCreateStoryDTO();
             Story storyEntity = getStoryEntity();
+            Users user = storyEntity.getUsers();
+            UUID userId = user.getId();
 
-            when(storyMapper.toEntity(storyDTO)).thenReturn(storyEntity);
-            when(storyRepository.findByTitle(storyEntity.getTitle())).thenReturn(java.util.Optional.empty());
-            when(storyRepository.save(any(Story.class))).thenReturn(storyEntity);
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            storyService.createStory(storyDTO);
+                when(storyMapper.toEntity(storyDTO)).thenReturn(storyEntity);
+                when(storyRepository.findByTitleAndUsersId(storyEntity.getTitle(), userId)).thenReturn(Optional.empty());
+                when(userRepository.getReferenceById(userId)).thenReturn(user);
+                when(storyRepository.save(any(Story.class))).thenReturn(storyEntity);
 
-            verify(storyRepository).save(storyEntity);
+                storyService.createStory(storyDTO);
+
+                verify(storyRepository).save(storyEntity);
+            }
         }
 
         @Test
@@ -85,7 +111,7 @@ public class StoryServiceTest {
         void shouldThrowException_WhenInvalidDataIsProvided() {
             var exception = assertThrows(IllegalArgumentException.class, () -> storyService.createStory(null));
 
-            verify(storyRepository, never()).getByIdAndTitle(null, null);
+            verify(storyRepository, never()).findByTitleAndUsersId(null, null);
             verify(storyRepository, never()).save(any(Story.class));
 
             assertEquals("Invalid story data", exception.getMessage());
@@ -96,14 +122,21 @@ public class StoryServiceTest {
         void shouldThrowException_WhenStoryWithSameTitleExists() {
             CreateStoryDTO storyDTO = getValidCreateStoryDTO();
             Story storyEntity = getStoryEntity();
+            Users user = storyEntity.getUsers();
+            UUID userId = user.getId();
 
-            when(storyMapper.toEntity(storyDTO)).thenReturn(storyEntity);
-            when(storyRepository.findByTitle(storyEntity.getTitle())).thenReturn(Optional.of(storyEntity));
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            var exception = assertThrows(IllegalArgumentException.class, () -> storyService.createStory(storyDTO));
+                when(storyMapper.toEntity(storyDTO)).thenReturn(storyEntity);
+                when(storyRepository.findByTitleAndUsersId(storyEntity.getTitle(), userId))
+                        .thenReturn(Optional.of(storyEntity));
 
-            assertEquals("A story with this title already exists", exception.getMessage());
-            verify(storyRepository, never()).save(any(Story.class));
+                var exception = assertThrows(IllegalArgumentException.class, () -> storyService.createStory(storyDTO));
+
+                assertEquals("A story with this title already exists", exception.getMessage());
+                verify(storyRepository, never()).save(any(Story.class));
+            }
         }
     }
 
@@ -115,26 +148,37 @@ public class StoryServiceTest {
             UUID storyID = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
             Story storyEntity = getStoryEntity();
             StoryDashboardDTO expectedDTO = new StoryDashboardDTO(storyID, "Valid Title", "Valid Plot Summary", 5, 2, 3);
+            Users user = storyEntity.getUsers();
+            UUID userId = user.getId();
 
-            when(storyRepository.findById(storyID)).thenReturn(Optional.of(storyEntity));
-            when(storyRepository.countParagraphsFromStoryById(storyID)).thenReturn(5L);
-            when(storyRepository.countOrphanChoicesByStoryId(storyID)).thenReturn(2L);
-            when(itemFacade.countItemsByStory(storyID)).thenReturn(3);
-            when(storyMapper.toStoryDashboardDTO(storyEntity, 5, 2, 3)).thenReturn(expectedDTO);
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            storyService.getStory(storyID);
+                when(storyRepository.getByIdAndUsersId(storyID, userId)).thenReturn(Optional.of(storyEntity));
+                when(storyRepository.countParagraphsFromStoryByIdAndUsersId(storyID, userId)).thenReturn(5L);
+                when(storyRepository.countOrphanChoicesByStoryIdAndUsersId(storyID, userId)).thenReturn(2L);
+                when(itemFacade.countItemsByStory(storyID)).thenReturn(3);
+                when(storyMapper.toStoryDashboardDTO(storyEntity, 5, 2, 3)).thenReturn(expectedDTO);
+
+                storyService.getStory(storyID);
+            }
         }
 
         @Test
         @DisplayName("Should throw IllegalArgumentException when the story does not exist")
         void shouldThrowException_WhenStoryDoesNotExist() {
             UUID storyID = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
+            UUID userId = UUID.fromString("6120665c-9aee-431a-9818-d9c361633747");
 
-            when(storyRepository.findById(storyID)).thenReturn(Optional.empty());
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            var exception = assertThrows(IllegalArgumentException.class, () -> storyService.getStory(storyID));
+                when(storyRepository.getByIdAndUsersId(storyID, userId)).thenReturn(Optional.empty());
 
-            assertEquals("Story not found with id: " + storyID, exception.getMessage());
+                var exception = assertThrows(IllegalArgumentException.class, () -> storyService.getStory(storyID));
+
+                assertEquals("Story not found with id: " + storyID, exception.getMessage());
+            }
         }
 
         @Test
@@ -144,7 +188,6 @@ public class StoryServiceTest {
 
             assertEquals("Story ID cannot be null", exception.getMessage());
         }
-
     }
 
     @Nested
@@ -157,12 +200,17 @@ public class StoryServiceTest {
             Integer limit = 10;
             List<MinimalStoryDTO> expectedStories = List.of(new MinimalStoryDTO(UUID.randomUUID(), "Test Story"));
             PageableResultDTO<List<MinimalStoryDTO>> expectedResult = new PageableResultDTO<>(expectedStories, 1L, 1, 10);
+            UUID userId = UUID.randomUUID();
 
-            when(storyRepository.searchStories(searchTerm, pageNumber, limit)).thenReturn(expectedResult);
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            storyService.search(searchTerm, pageNumber, limit);
+                when(storyRepository.searchStories(searchTerm, pageNumber, limit, userId)).thenReturn(expectedResult);
 
-            verify(storyRepository, times(1)).searchStories(searchTerm, pageNumber, limit);
+                storyService.search(searchTerm, pageNumber, limit);
+
+                verify(storyRepository, times(1)).searchStories(searchTerm, pageNumber, limit, userId);
+            }
         }
     }
 
@@ -174,23 +222,33 @@ public class StoryServiceTest {
             UUID storyID = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
             Story storyEntity = getStoryEntity();
             MinimalStoryDTO expectedDTO = new MinimalStoryDTO(storyID, "Valid Title");
+            UUID userId = storyEntity.getUsers().getId();
 
-            when(storyRepository.findById(storyID)).thenReturn(Optional.of(storyEntity));
-            when(storyMapper.toMinimalStoryDTO(storyEntity)).thenReturn(expectedDTO);
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            storyService.getMinimalStory(storyID);
+                when(storyRepository.getByIdAndUsersId(storyID, userId)).thenReturn(Optional.of(storyEntity));
+                when(storyMapper.toMinimalStoryDTO(storyEntity)).thenReturn(expectedDTO);
+
+                storyService.getMinimalStory(storyID);
+            }
         }
 
         @Test
         @DisplayName("Should throw IllegalArgumentException when the story does not exist")
         void shouldThrowException_WhenStoryDoesNotExist() {
             UUID storyID = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
+            UUID userId = UUID.fromString("6120665c-9aee-431a-9818-d9c361633747");
 
-            when(storyRepository.findById(storyID)).thenReturn(Optional.empty());
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            var exception = assertThrows(IllegalArgumentException.class, () -> storyService.getMinimalStory(storyID));
+                when(storyRepository.getByIdAndUsersId(storyID, userId)).thenReturn(Optional.empty());
 
-            assertEquals("Story not found with id: " + storyID, exception.getMessage());
+                var exception = assertThrows(IllegalArgumentException.class, () -> storyService.getMinimalStory(storyID));
+
+                assertEquals("Story not found with id: " + storyID, exception.getMessage());
+            }
         }
 
         @Test
@@ -207,35 +265,57 @@ public class StoryServiceTest {
         @Test
         @DisplayName("Should update a Story when valid data is provided")
         void shouldUpdateStory_WhenValidDataIsProvided() {
-            UUID storyId = UUID.randomUUID();
+            UUID storyId = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
             UpdateStoryDTO updateStoryDTO = new UpdateStoryDTO(storyId, "Updated Title", "Updated Plot Summary");
             Story updatedStoryEntity = getUpdatedStoryEntity();
+            updatedStoryEntity.setId(storyId);
 
-            when(storyMapper.toEntity(updateStoryDTO)).thenReturn(updatedStoryEntity);
-            when(storyRepository.findByTitle(updatedStoryEntity.getTitle())).thenReturn(Optional.empty());
-            when(storyRepository.save(any(Story.class))).thenReturn(updatedStoryEntity);
+            Users user = updatedStoryEntity.getUsers();
+            UUID userId = user.getId();
 
-            storyService.updateStory(updateStoryDTO);
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            verify(storyRepository).save(updatedStoryEntity);
+                when(storyMapper.toEntity(updateStoryDTO)).thenReturn(updatedStoryEntity);
+                when(storyRepository.getByIdAndUsersId(storyId, userId)).thenReturn(Optional.of(updatedStoryEntity));
+                when(storyRepository.findByTitleAndUsersId(updatedStoryEntity.getTitle(), userId)).thenReturn(Optional.empty());
+                when(userRepository.getReferenceById(userId)).thenReturn(user);
+                when(storyRepository.save(any(Story.class))).thenReturn(updatedStoryEntity);
+
+                storyService.updateStory(updateStoryDTO);
+
+                verify(storyRepository).save(updatedStoryEntity);
+            }
         }
 
         @Test
         @DisplayName("Should throw IllegalArgumentException when story with the same title already exists")
         void shouldThrowException_WhenStoryWithSameTitleExists() {
-            UUID storyId = UUID.randomUUID();
+            UUID storyId = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
             UpdateStoryDTO updateStoryDTO = new UpdateStoryDTO(storyId, "Updated Title", "Updated Plot Summary");
+
             Story updatedStoryEntity = getUpdatedStoryEntity();
+            updatedStoryEntity.setId(storyId);
+
             Story existingStoryEntity = getStoryEntity();
-            existingStoryEntity.setId(storyId);
+            existingStoryEntity.setId(UUID.fromString("1fd2b584-3a58-4855-9e52-2ed54b4656f1"));
 
-            when(storyMapper.toEntity(updateStoryDTO)).thenReturn(updatedStoryEntity);
-            when(storyRepository.findByTitle(updatedStoryEntity.getTitle())).thenReturn(Optional.of(existingStoryEntity));
+            UUID userId = updatedStoryEntity.getUsers().getId();
 
-            var exception = assertThrows(IllegalArgumentException.class, () -> storyService.updateStory(updateStoryDTO));
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            assertEquals("A story with this title already exists", exception.getMessage());
-            verify(storyRepository, never()).save(any(Story.class));
+                when(storyMapper.toEntity(updateStoryDTO)).thenReturn(updatedStoryEntity);
+                when(storyRepository.getByIdAndUsersId(storyId, userId)).thenReturn(Optional.of(updatedStoryEntity));
+                when(storyRepository.findByTitleAndUsersId(updatedStoryEntity.getTitle(), userId))
+                        .thenReturn(Optional.of(existingStoryEntity));
+
+                var exception = assertThrows(IllegalArgumentException.class,
+                        () -> storyService.updateStory(updateStoryDTO));
+
+                assertEquals("A story with this title already exists", exception.getMessage());
+                verify(storyRepository, never()).save(any(Story.class));
+            }
         }
 
         @Test
@@ -254,10 +334,17 @@ public class StoryServiceTest {
         @DisplayName("Should delete a Story when valid story ID is provided")
         void shouldDeleteStory_WhenValidStoryIdIsProvided() {
             UUID storyId = UUID.randomUUID();
+            UUID userId = UUID.fromString("6120665c-9aee-431a-9818-d9c361633747");
 
-            storyService.deleteStory(storyId);
+            try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+                securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            verify(storyRepository).deleteById(storyId);
+                when(storyRepository.getByIdAndUsersId(storyId, userId)).thenReturn(Optional.of(getStoryEntity()));
+
+                storyService.deleteStory(storyId);
+
+                verify(storyRepository).deleteById(storyId);
+            }
         }
 
         @Test
