@@ -2,11 +2,11 @@ package com.brunoam.branching_narrative_manager.paragraph;
 
 import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
 import com.brunoam.branching_narrative_manager.story.Story;
+import com.brunoam.branching_narrative_manager.user.Users;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
@@ -31,15 +31,22 @@ class ParagraphRepositoryTest {
 
     @BeforeEach
     void setUp() {
+        Users user = new Users();
+        user.setEmail("user@email.com");
+        user.setPassword("password123456");
+        entityManager.persistAndFlush(user);
+
         Story story = new Story();
         story.setTitle("Sample Story Title");
         story.setPlot("Sample story plot");
+        story.setUsers(user);
         entityManager.persistAndFlush(story);
 
         Paragraph paragraph = new Paragraph();
         paragraph.setStory(story);
         paragraph.setParagraphNumber(1);
         paragraph.setDescription("Sample paragraph description");
+        paragraph.setUsers(user);
 
         Choice choice1 = new Choice();
         choice1.setParagraph(paragraph);
@@ -68,7 +75,7 @@ class ParagraphRepositoryTest {
                     .setParameter("title", "Sample Story Title")
                     .getSingleResult();
 
-            var result = paragraphRepository.findByParagraphNumberAndStoryId(1, story.getId());
+            var result = paragraphRepository.findByParagraphNumberAndStoryIdAndUsersId(1, story.getId(), story.getUsers().getId());
 
             assertTrue(result.isPresent());
             assertTrue(result.get().getDescription().equals("Sample paragraph description"));
@@ -81,7 +88,7 @@ class ParagraphRepositoryTest {
                     .setParameter("title", "Sample Story Title")
                     .getSingleResult();
 
-            var result = paragraphRepository.findByParagraphNumberAndStoryId(99, story.getId());
+            var result = paragraphRepository.findByParagraphNumberAndStoryIdAndUsersId(99, story.getId(), story.getUsers().getId());
 
             assertFalse(result.isPresent());
         }
