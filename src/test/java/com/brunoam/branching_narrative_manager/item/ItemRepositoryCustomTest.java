@@ -4,6 +4,7 @@ import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
 import com.brunoam.branching_narrative_manager.story.Story;
+import com.brunoam.branching_narrative_manager.user.Users;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -32,9 +33,15 @@ public class ItemRepositoryCustomTest {
     private RepositoryUtils repositoryUtils;
 
     private Map<String, UUID> buildDataBase() {
+        Users user = new Users();
+        user.setEmail("user@email.com");
+        user.setPassword("password123456");
+        entityManager.persistAndFlush(user);
+
         Story story = new Story();
         story.setTitle("Story");
         story.setPlot("Story Plot");
+        story.setUsers(user);
         entityManager.persistAndFlush(story);
 
         Item goldKeyItem = new Item();
@@ -44,6 +51,7 @@ public class ItemRepositoryCustomTest {
         goldKeyItem.setDecimalPlaces(0);
         goldKeyItem.setTagGroup("Key");
         goldKeyItem.setStory(story);
+        goldKeyItem.setUsers(user);
         entityManager.persistAndFlush(goldKeyItem);
 
         Item rubySwordItem = new Item();
@@ -53,9 +61,11 @@ public class ItemRepositoryCustomTest {
         rubySwordItem.setDecimalPlaces(0);
         rubySwordItem.setTagGroup("Weapon");
         rubySwordItem.setStory(story);
+        rubySwordItem.setUsers(user);
         entityManager.persistAndFlush(rubySwordItem);
 
-        return Map.of("storyID", story.getId(),
+        return Map.of("userID", user.getId(),
+                "storyID", story.getId(),
                 "goldKeyItemID", goldKeyItem.getId(),
                 "rubySwordItemID", rubySwordItem.getId());
     }
@@ -65,12 +75,14 @@ public class ItemRepositoryCustomTest {
         @Test
         @DisplayName("Should return items matching the search term for a given story ID")
         void shouldReturnItemsMatchingSearchTermForGivenStoryID() {
-            UUID storyId = buildDataBase().get("storyID");
+            Map<String, UUID> dataIds = buildDataBase();
+            UUID storyId = dataIds.get("storyID");
+            UUID userId = dataIds.get("userID");
 
             when(repositoryUtils.formarLike("key")).thenReturn("%key%");
             when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
 
-            PageableResultDTO<List<MinimalItemDTO>> result = itemRepository.searchItemsByStoryId(storyId, "key", 1, 10);
+            PageableResultDTO<List<MinimalItemDTO>> result = itemRepository.searchItemsByStoryId(storyId, "key", 1, 10, userId);
 
             assertEquals(1, result.elementCount());
             assertEquals(1, result.data().size());
@@ -80,9 +92,11 @@ public class ItemRepositoryCustomTest {
         @Test
         @DisplayName("Should return all items for a given story ID when search term is empty")
         void shouldReturnAllItemsForGivenStoryIDWhenSearchTermIsEmpty() {
-            UUID storyId = buildDataBase().get("storyID");
+            Map<String, UUID> dataIds = buildDataBase();
+            UUID storyId = dataIds.get("storyID");
+            UUID userId = dataIds.get("userID");
 
-            PageableResultDTO<List<MinimalItemDTO>> result = itemRepository.searchItemsByStoryId(storyId, "", 1, 10);
+            PageableResultDTO<List<MinimalItemDTO>> result = itemRepository.searchItemsByStoryId(storyId, "", 1, 10, userId);
 
             assertEquals(2, result.elementCount());
             assertEquals(2, result.data().size());
@@ -92,8 +106,9 @@ public class ItemRepositoryCustomTest {
         @DisplayName("Should return an empty result when searching for a non-existent story ID")
         void shouldReturnEmptyResultWhenSearchingForNonExistentStoryID() {
             UUID nonExistentStoryId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
 
-            PageableResultDTO<List<MinimalItemDTO>> result = itemRepository.searchItemsByStoryId(nonExistentStoryId, "key", 1, 10);
+            PageableResultDTO<List<MinimalItemDTO>> result = itemRepository.searchItemsByStoryId(nonExistentStoryId, "key", 1, 10, userId);
 
             assertEquals(0, result.elementCount());
             assertEquals(0, result.data().size());

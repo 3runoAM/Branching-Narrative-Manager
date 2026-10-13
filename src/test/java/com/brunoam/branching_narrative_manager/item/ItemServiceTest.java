@@ -4,17 +4,21 @@ import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
 import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
+import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
-import com.brunoam.branching_narrative_manager.shared.dto.SearchDTO;
+import com.brunoam.branching_narrative_manager.user.UserRepository;
+import com.brunoam.branching_narrative_manager.user.Users;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,8 +34,14 @@ public class ItemServiceTest {
     @Mock
     private ItemMapper itemMapper;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
-    private  ItemService itemService;
+    private ItemService itemService;
+
+    private final UUID userId = UUID.fromString("6120665c-9aee-431a-9818-d9c361633747");
+    private final UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
 
     private ItemDTO getValidItemDTO() {
         return ItemDTO.builder()
@@ -40,24 +50,30 @@ public class ItemServiceTest {
                 .prefix("")
                 .decimalPlaces(0)
                 .tagGroup("key")
-                .storyId(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"))
+                .storyId(storyId)
                 .build();
     }
 
     private Item getValidItem() {
+        Users user = new Users();
+        user.setId(userId);
+        user.setEmail("user@email.com");
+        user.setPassword("password123456");
+
         var item = new Item();
-        item.setId(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"));
+        item.setId(storyId);
         item.setName("Golden Key");
         item.setDescription("A really shiny key, made of pure gold");
         item.setPrefix("");
         item.setDecimalPlaces(0);
         item.setTagGroup("key");
+        item.setUsers(user);
         return item;
     }
 
     private MinimalItemDTO getValidMinimalStoryDTO() {
         return MinimalItemDTO.builder()
-                .id(UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113"))
+                .id(storyId)
                 .name("Golden Key")
                 .prefix("")
                 .tagGroup("key")
@@ -71,13 +87,23 @@ public class ItemServiceTest {
         void shouldCreateItemWhen_ValidItemDTOIsProvided() {
             ItemDTO itemDTO = getValidItemDTO();
             Item item = getValidItem();
+            Users user = item.getUsers();
 
-            when(itemMapper.toEntity(itemDTO)).thenReturn(item);
-            when(itemRepository.save(item)).thenReturn(item);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            itemService.createItem(itemDTO);
+                when(itemRepository.existsStoryByIdAndUserId(itemDTO.storyId(), userId)).thenReturn(true);
+                when(itemMapper.toEntity(itemDTO)).thenReturn(item);
+                when(userRepository.getReferenceById(userId)).thenReturn(user);
+                when(itemRepository.save(item)).thenReturn(item);
 
-            verify(itemRepository).save(item);
+                itemService.createItem(itemDTO);
+
+                verify(itemRepository).existsStoryByIdAndUserId(itemDTO.storyId(), userId);
+                verify(itemMapper).toEntity(itemDTO);
+                verify(userRepository).getReferenceById(userId);
+                verify(itemRepository).save(item);
+            }
         }
 
         @Test
@@ -95,18 +121,22 @@ public class ItemServiceTest {
         @Test
         @DisplayName("Should return ItemDTO when valid itemId is provided")
         void shouldReturnItemDTOWhen_ValidItemIdIsProvided() {
-            UUID itemId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
+            UUID itemId = storyId;
             Item item = getValidItem();
             ItemDTO itemDTO = getValidItemDTO();
 
-            when(itemRepository.findItemById(itemId)).thenReturn(item);
-            when(itemMapper.toDTO(item)).thenReturn(itemDTO);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            ItemDTO result = itemService.getItem(itemId);
+                when(itemRepository.findItemByIdAndUsersId(itemId, userId)).thenReturn(Optional.of(item));
+                when(itemMapper.toDTO(item)).thenReturn(itemDTO);
 
-            verify(itemRepository).findItemById(itemId);
-            verify(itemMapper).toDTO(item);
-            assertEquals(itemDTO, result);
+                ItemDTO result = itemService.getItem(itemId);
+
+                verify(itemRepository).findItemByIdAndUsersId(itemId, userId);
+                verify(itemMapper).toDTO(item);
+                assertEquals(itemDTO, result);
+            }
         }
 
         @Test
@@ -114,7 +144,7 @@ public class ItemServiceTest {
         void shouldThrowIllegalArgumentExceptionWhen_NullItemIdIsProvided() {
             var exception = assertThrows(IllegalArgumentException.class, () -> itemService.getItem(null));
 
-            verify(itemRepository, never()).findItemById(any(UUID.class));
+            verify(itemRepository, never()).findItemByIdAndUsersId(any(UUID.class), any(UUID.class));
             assertEquals("Item not found for ID: null", exception.getMessage());
         }
     }
@@ -124,17 +154,32 @@ public class ItemServiceTest {
         @Test
         @DisplayName("Should return PageableResultDTO when valid storyId and searchDTO are provided")
         void shouldReturnPageableResultDTOWhen_ValidStoryIdAndSearchDTOAreProvided() {
-            UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
             ItemByStoryIdSearchDTO searchDTO = new ItemByStoryIdSearchDTO(storyId, "key", 1, 10);
             List<MinimalItemDTO> expectedItems = List.of(getValidMinimalStoryDTO());
             PageableResultDTO<List<MinimalItemDTO>> expectedResult = new PageableResultDTO<>(expectedItems, 1L, 1, 10);
 
-            when(itemRepository.searchItemsByStoryId(storyId, searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit())).thenReturn(expectedResult);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            PageableResultDTO<List<MinimalItemDTO>> result = itemService.searchItemsByStory(storyId, searchDTO);
+                when(itemRepository.searchItemsByStoryId(
+                        storyId,
+                        searchDTO.searchTerm(),
+                        searchDTO.pageNumber(),
+                        searchDTO.limit(),
+                        userId
+                )).thenReturn(expectedResult);
 
-            verify(itemRepository).searchItemsByStoryId(storyId, searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit());
-            assertEquals(expectedResult, result);
+                PageableResultDTO<List<MinimalItemDTO>> result = itemService.searchItemsByStory(storyId, searchDTO);
+
+                verify(itemRepository).searchItemsByStoryId(
+                        storyId,
+                        searchDTO.searchTerm(),
+                        searchDTO.pageNumber(),
+                        searchDTO.limit(),
+                        userId
+                );
+                assertEquals(expectedResult, result);
+            }
         }
     }
 
@@ -143,20 +188,29 @@ public class ItemServiceTest {
         @Test
         @DisplayName("Should update an item when valid itemId and ItemDTO are provided")
         void shouldUpdateItemWhen_ValidItemIdAndItemDTOAreProvided() {
-            UUID itemId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
+            UUID itemId = storyId;
             ItemDTO itemDTO = getValidItemDTO();
             Item updatedItem = getValidItem();
             ItemDTO updatedItemDTO = getValidItemDTO();
 
-            when(itemMapper.toEntity(itemId, itemDTO)).thenReturn(updatedItem);
-            when(itemRepository.save(updatedItem)).thenReturn(updatedItem);
-            when(itemMapper.toDTO(updatedItem)).thenReturn(updatedItemDTO);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            ItemDTO result = itemService.updateItem(itemId, itemDTO);
+                when(itemRepository.findItemByIdAndUsersId(itemId, userId)).thenReturn(Optional.of(updatedItem));
+                when(itemMapper.toEntity(itemId, itemDTO)).thenReturn(updatedItem);
+                when(userRepository.getReferenceById(userId)).thenReturn(updatedItem.getUsers());
+                when(itemRepository.save(updatedItem)).thenReturn(updatedItem);
+                when(itemMapper.toDTO(updatedItem)).thenReturn(updatedItemDTO);
 
-            verify(itemRepository).save(updatedItem);
-            verify(itemMapper).toDTO(updatedItem);
-            assertEquals(updatedItemDTO, result);
+                ItemDTO result = itemService.updateItem(itemId, itemDTO);
+
+                verify(itemRepository).findItemByIdAndUsersId(itemId, userId);
+                verify(itemMapper).toEntity(itemId, itemDTO);
+                verify(userRepository).getReferenceById(userId);
+                verify(itemRepository).save(updatedItem);
+                verify(itemMapper).toDTO(updatedItem);
+                assertEquals(updatedItemDTO, result);
+            }
         }
 
         @Test
@@ -176,26 +230,36 @@ public class ItemServiceTest {
         @Test
         @DisplayName("Should delete an item when valid itemId is provided")
         void shouldDeleteItemWhen_ValidItemIdIsProvided() {
-            UUID itemId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
+            UUID itemId = storyId;
+            Item item = getValidItem();
 
-            when(itemRepository.existsById(itemId)).thenReturn(true);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            itemService.deleteItem(itemId);
+                when(itemRepository.findItemByIdAndUsersId(itemId, userId)).thenReturn(Optional.of(item));
 
-            verify(itemRepository).deleteById(itemId);
+                itemService.deleteItem(itemId);
+
+                verify(itemRepository).findItemByIdAndUsersId(itemId, userId);
+                verify(itemRepository).deleteById(itemId);
+            }
         }
 
         @Test
-        @DisplayName("Should throw IllegalArgumentException when null itemId is provided")
-        void shouldThrowIllegalArgumentExceptionWhen_NullItemIdIsProvided() {
-            UUID itemId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
+        @DisplayName("Should throw IllegalArgumentException when item is not found")
+        void shouldThrowIllegalArgumentExceptionWhen_ItemIsNotFound() {
+            UUID itemId = storyId;
 
-            when(itemRepository.existsById(itemId)).thenReturn(false);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            var exception = assertThrows(IllegalArgumentException.class, () -> itemService.deleteItem(itemId));
+                when(itemRepository.findItemByIdAndUsersId(itemId, userId)).thenReturn(Optional.empty());
 
-            verify(itemRepository, never()).deleteById(any(UUID.class));
-            assertEquals("Item not found for ID: 0ed0367f-8fd2-4163-a9aa-d8597f47f113", exception.getMessage());
+                var exception = assertThrows(IllegalArgumentException.class, () -> itemService.deleteItem(itemId));
+
+                verify(itemRepository, never()).deleteById(any(UUID.class));
+                assertEquals("Item not found for ID: " + itemId, exception.getMessage());
+            }
         }
     }
 
@@ -204,15 +268,18 @@ public class ItemServiceTest {
         @Test
         @DisplayName("Should return the count of items when valid storyId is provided")
         void shouldReturnCountOfItemsWhen_ValidStoryIdIsProvided() {
-            UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
             Integer expectedCount = 5;
 
-            when(itemRepository.countItemsByStoryId(storyId)).thenReturn(expectedCount);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            Integer result = itemService.countItemsByStory(storyId);
+                when(itemRepository.countItemsByStoryIdAndUsersId(storyId, userId)).thenReturn(expectedCount);
 
-            verify(itemRepository).countItemsByStoryId(storyId);
-            assertEquals(expectedCount, result);
+                Integer result = itemService.countItemsByStory(storyId);
+
+                verify(itemRepository).countItemsByStoryIdAndUsersId(storyId, userId);
+                assertEquals(expectedCount, result);
+            }
         }
 
         @Test
@@ -220,7 +287,7 @@ public class ItemServiceTest {
         void shouldThrowIllegalArgumentExceptionWhen_NullStoryIdIsProvided() {
             var exception = assertThrows(IllegalArgumentException.class, () -> itemService.countItemsByStory(null));
 
-            verify(itemRepository, never()).countItemsByStoryId(any(UUID.class));
+            verify(itemRepository, never()).countItemsByStoryIdAndUsersId(any(UUID.class), any(UUID.class));
             assertEquals("Story ID cannot be null", exception.getMessage());
         }
     }
@@ -230,15 +297,18 @@ public class ItemServiceTest {
         @Test
         @DisplayName("Should return a list of MinimalSelectItemDTO when valid storyId is provided")
         void shouldReturnListOfMinimalItemDTOWhen_ValidStoryIdIsProvided() {
-            UUID storyId = UUID.fromString("0ed0367f-8fd2-4163-a9aa-d8597f47f113");
             List<MinimalSelectItemDTO> expectedItems = List.of(new MinimalSelectItemDTO(UUID.randomUUID(), "Golden Key"));
 
-            when(itemRepository.findAllMinimalItemsByStoryId(storyId)).thenReturn(expectedItems);
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
 
-            List<MinimalSelectItemDTO> result = itemService.getAllMinimalItemsByStoryId(storyId);
+                when(itemRepository.findAllMinimalItemsByStoryIdAndUsersId(storyId, userId)).thenReturn(expectedItems);
 
-            verify(itemRepository).findAllMinimalItemsByStoryId(storyId);
-            assertEquals(expectedItems, result);
+                List<MinimalSelectItemDTO> result = itemService.getAllMinimalItemsByStoryId(storyId);
+
+                verify(itemRepository).findAllMinimalItemsByStoryIdAndUsersId(storyId, userId);
+                assertEquals(expectedItems, result);
+            }
         }
 
         @Test
@@ -246,7 +316,7 @@ public class ItemServiceTest {
         void shouldThrowIllegalArgumentExceptionWhen_NullStoryIdIsProvided() {
             var exception = assertThrows(IllegalArgumentException.class, () -> itemService.getAllMinimalItemsByStoryId(null));
 
-            verify(itemRepository, never()).findAllMinimalItemsByStoryId(any(UUID.class));
+            verify(itemRepository, never()).findAllMinimalItemsByStoryIdAndUsersId(any(UUID.class), any(UUID.class));
             assertEquals("Story ID cannot be null", exception.getMessage());
         }
     }
