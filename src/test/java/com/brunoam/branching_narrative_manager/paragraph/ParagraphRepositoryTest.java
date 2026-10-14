@@ -14,8 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 class ParagraphRepositoryTest {
@@ -53,12 +52,14 @@ class ParagraphRepositoryTest {
         choice1.setDestinationNumber(2);
         choice1.setDescription("Choice 1 description");
         choice1.setRequirements(List.of());
+        choice1.setItemChoices(List.of());
 
         Choice choice2 = new Choice();
         choice2.setParagraph(paragraph);
         choice2.setDestinationNumber(3);
         choice2.setDescription("Choice 2 description");
         choice2.setRequirements(List.of());
+        choice2.setItemChoices(List.of());
 
         paragraph.setChoices(List.of(choice1, choice2));
         paragraph.setType(Type.STORY);
@@ -78,7 +79,7 @@ class ParagraphRepositoryTest {
             var result = paragraphRepository.findByParagraphNumberAndStoryIdAndUsersId(1, story.getId(), story.getUsers().getId());
 
             assertTrue(result.isPresent());
-            assertTrue(result.get().getDescription().equals("Sample paragraph description"));
+            assertEquals("Sample paragraph description", result.get().getDescription());
         }
 
         @Test
