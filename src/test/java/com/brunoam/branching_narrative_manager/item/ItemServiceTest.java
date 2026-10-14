@@ -114,6 +114,26 @@ public class ItemServiceTest {
             verify(itemRepository, never()).save(any(Item.class));
             assertEquals("ItemDTO cannot be null", exception.getMessage());
         }
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when story does not exist for the user")
+        void shouldThrowIllegalArgumentExceptionWhen_StoryDoesNotExistForUser() {
+            ItemDTO itemDTO = getValidItemDTO();
+
+            try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+                mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(userId);
+
+                when(itemRepository.existsStoryByIdAndUserId(itemDTO.storyId(), userId)).thenReturn(false);
+
+                var exception = assertThrows(IllegalArgumentException.class, () -> itemService.createItem(itemDTO));
+
+                verify(itemRepository).existsStoryByIdAndUserId(itemDTO.storyId(), userId);
+                verify(itemMapper, never()).toEntity(any(ItemDTO.class));
+                verify(userRepository, never()).getReferenceById(any(UUID.class));
+                verify(itemRepository, never()).save(any(Item.class));
+                assertEquals("Story with ID " + itemDTO.storyId() + " does not exist", exception.getMessage());
+            }
+        }
     }
 
     @Nested
