@@ -104,8 +104,8 @@ public class ParagraphMapperTest {
             ChoiceDTO choiceDTO2 = new ChoiceDTO(2, "Choice 2", List.of());
             ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, List.of(choiceDTO1, choiceDTO2));
 
-            when(choiceMapper.toEntity(choiceDTO1)).thenReturn(new Choice(UUID.randomUUID(), 1, "Choice 1", List.of(), null));
-            when(choiceMapper.toEntity(choiceDTO2)).thenReturn(new Choice(UUID.randomUUID(), 2, "Choice 2", List.of(), null));
+            when(choiceMapper.toEntity(choiceDTO1)).thenReturn(new Choice(UUID.randomUUID(), 1, "Choice 1", List.of(), List.of(), null));
+            when(choiceMapper.toEntity(choiceDTO2)).thenReturn(new Choice(UUID.randomUUID(), 2, "Choice 2", List.of(), List.of(), null));
 
             Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
 

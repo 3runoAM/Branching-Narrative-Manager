@@ -55,11 +55,13 @@ public class ParagraphRepositoryCustomTest {
         choice1.setDestinationNumber(2);
         choice1.setDescription("Choice 1 description for paragraph 1 of Story A");
         choice1.setRequirements(List.of());
+        choice1.setItemChoices(List.of());
         Choice choice2 = new Choice();
         choice2.setParagraph(paragraph1A);
         choice2.setDestinationNumber(3);
         choice2.setDescription("Choice 2 description for paragraph 1 of Story A");
         choice2.setRequirements(List.of());
+        choice2.setItemChoices(List.of());
         paragraph1A.setChoices(List.of(choice1, choice2));
         paragraph1A.setType(Type.STORY);
         storyA.setParagraphs(List.of(paragraph1A));
@@ -83,11 +85,13 @@ public class ParagraphRepositoryCustomTest {
         choice1B.setDestinationNumber(2);
         choice1B.setDescription("Choice 1 description for paragraph 1 of Story B");
         choice1B.setRequirements(List.of());
+        choice1B.setItemChoices(List.of());
         Choice choice2B = new Choice();
         choice2B.setParagraph(paragraph1B);
         choice2B.setDestinationNumber(3);
         choice2B.setDescription("Choice 2 description for paragraph 1 of Story B");
         choice2B.setRequirements(List.of());
+        choice2B.setItemChoices(List.of());
         paragraph1B.setChoices(List.of(choice1B, choice2B));
         paragraph1B.setType(Type.STORY);
 

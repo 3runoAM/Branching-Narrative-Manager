@@ -36,6 +36,12 @@ public class Choice {
     @JoinColumn(name = "choice_id")
     private List<Requirement> requirements;
 
+    @NotNull
+    @Size(max = 4)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "choice_id")
+    private List<ItemChoice> itemChoices;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "paragraph_id", nullable = false)

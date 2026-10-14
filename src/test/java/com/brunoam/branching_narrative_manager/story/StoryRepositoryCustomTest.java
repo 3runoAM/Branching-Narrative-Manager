@@ -38,70 +38,6 @@ public class StoryRepositoryCustomTest {
     @MockitoBean
     private RepositoryUtils repositoryUtils;
 
-//    @BeforeEach
-//    void setUp() {
-//        Users user = new Users();
-//        user.setEmail("user@email.com");
-//        user.setPassword("password123456");
-//        entityManager.persistAndFlush(user);
-//        var userId = user.getId();
-//
-//        Story storyA = new Story();
-//        storyA.setTitle("Test Story A");
-//        storyA.setPlot("Test Story Plot B");
-//        storyA.setUsers(user);
-//        entityManager.persistAndFlush(storyA);
-//
-//        Paragraph paragraph1A = new Paragraph();
-//        paragraph1A.setStory(storyA);
-//        paragraph1A.setParagraphNumber(1);
-//        paragraph1A.setDescription("Sample paragraph description for Story A");
-//        paragraph1A.setUsers(user);
-//        Choice choice1 = new Choice();
-//        choice1.setParagraph(paragraph1A);
-//        choice1.setDestinationNumber(2);
-//        choice1.setDescription("Choice 1 description for paragraph 1 of Story A");
-//        choice1.setRequirements(List.of());
-//        Choice choice2 = new Choice();
-//        choice2.setParagraph(paragraph1A);
-//        choice2.setDestinationNumber(3);
-//        choice2.setDescription("Choice 2 description for paragraph 1 of Story A");
-//        choice2.setRequirements(List.of());
-//        paragraph1A.setChoices(List.of(choice1, choice2));
-//        paragraph1A.setType(Type.STORY);
-//        storyA.setParagraphs(List.of(paragraph1A));
-//
-//        entityManager.persistAndFlush(paragraph1A);
-//
-//        Story storyB = new Story();
-//        storyB.setTitle("Test Story B");
-//        storyB.setPlot("Test Story Plot B");
-//        storyB.setUsers(user);
-//        entityManager.persistAndFlush(storyB);
-//
-//        Paragraph paragraph1B = new Paragraph();
-//        paragraph1B.setStory(storyB);
-//        paragraph1B.setParagraphNumber(1);
-//        paragraph1B.setDescription("Sample paragraph description for Story B");
-//        paragraph1B.setUsers(user);
-//        Choice choice1B = new Choice();
-//        choice1B.setParagraph(paragraph1B);
-//        choice1B.setDestinationNumber(2);
-//        choice1B.setDescription("Choice 1 description for paragraph 1 of Story B");
-//        choice1B.setRequirements(List.of());
-//        Choice choice2B = new Choice();
-//        choice2B.setParagraph(paragraph1B);
-//        choice2B.setDestinationNumber(3);
-//        choice2B.setDescription("Choice 2 description for paragraph 1 of Story B");
-//        choice2B.setRequirements(List.of());
-//        paragraph1B.setChoices(List.of(choice1B, choice2B));
-//        paragraph1B.setType(Type.STORY);
-//
-//        storyB.setParagraphs(List.of(paragraph1B));
-//
-//        entityManager.persistAndFlush(paragraph1B);
-//    }
-
     private UUID buildDataBase() {
         Users user = new Users();
         user.setEmail("user@email.com");
@@ -125,11 +61,13 @@ public class StoryRepositoryCustomTest {
         choice1.setDestinationNumber(2);
         choice1.setDescription("Choice 1 description for paragraph 1 of Story A");
         choice1.setRequirements(List.of());
+        choice1.setItemChoices(List.of());
         Choice choice2 = new Choice();
         choice2.setParagraph(paragraph1A);
         choice2.setDestinationNumber(3);
         choice2.setDescription("Choice 2 description for paragraph 1 of Story A");
         choice2.setRequirements(List.of());
+        choice2.setItemChoices(List.of());
         paragraph1A.setChoices(List.of(choice1, choice2));
         paragraph1A.setType(Type.STORY);
         storyA.setParagraphs(List.of(paragraph1A));
@@ -152,11 +90,13 @@ public class StoryRepositoryCustomTest {
         choice1B.setDestinationNumber(2);
         choice1B.setDescription("Choice 1 description for paragraph 1 of Story B");
         choice1B.setRequirements(List.of());
+        choice1B.setItemChoices(List.of());
         Choice choice2B = new Choice();
         choice2B.setParagraph(paragraph1B);
         choice2B.setDestinationNumber(3);
         choice2B.setDescription("Choice 2 description for paragraph 1 of Story B");
         choice2B.setRequirements(List.of());
+        choice2B.setItemChoices(List.of());
         paragraph1B.setChoices(List.of(choice1B, choice2B));
         paragraph1B.setType(Type.STORY);
 
