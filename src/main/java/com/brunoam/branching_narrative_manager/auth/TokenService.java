@@ -20,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 public class TokenService {
 
     private final JwtEncoder encoder;
+
     private final UserRepository userRepository;
 
     public String generate(Authentication auth) {
