@@ -33,38 +33,6 @@ public class StoryRepositoryTest {
     @MockitoBean
     private RepositoryUtils repositoryUtils;
 
-//    @BeforeEach
-//    void setUp() {
-//        Story story = new Story();
-//        story.setTitle("Test Story");
-//        story.setPlot("Test Story Plot");
-//        entityManager.persistAndFlush(story);
-//
-//        Paragraph paragraph = new Paragraph();
-//        paragraph.setStory(story);
-//        paragraph.setParagraphNumber(1);
-//        paragraph.setDescription("Sample paragraph description");
-//
-//        Choice choice1 = new Choice();
-//        choice1.setParagraph(paragraph);
-//        choice1.setDestinationNumber(2);
-//        choice1.setDescription("Choice 1 description");
-//        choice1.setRequirements(List.of());
-//
-//        Choice choice2 = new Choice();
-//        choice2.setParagraph(paragraph);
-//        choice2.setDestinationNumber(3);
-//        choice2.setDescription("Choice 2 description");
-//        choice2.setRequirements(List.of());
-//
-//        paragraph.setChoices(List.of(choice1, choice2));
-//        paragraph.setType(Type.STORY);
-//
-//        story.setParagraphs(List.of(paragraph));
-//
-//        entityManager.persistAndFlush(paragraph);
-//    }
-
     private UUID buildDataBase() {
         Users user = new Users();
         user.setEmail("user@email.com");
@@ -89,12 +57,14 @@ public class StoryRepositoryTest {
         choice1.setDestinationNumber(2);
         choice1.setDescription("Choice 1 description");
         choice1.setRequirements(List.of());
+        choice1.setItemChoices(List.of());
 
         Choice choice2 = new Choice();
         choice2.setParagraph(paragraph);
         choice2.setDestinationNumber(3);
         choice2.setDescription("Choice 2 description");
         choice2.setRequirements(List.of());
+        choice2.setItemChoices(List.of());
 
         paragraph.setChoices(List.of(choice1, choice2));
         paragraph.setType(Type.STORY);
