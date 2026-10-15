@@ -8,6 +8,7 @@ import java.util.List;
 public record FullChoiceDTO(
         Integer destinationNumber,
         String description,
-        List<FullRequirementDTO> requirements
+        List<FullRequirementDTO> requirements,
+        List<FullItemChoiceDTO> itemChoices
 ) {
 }
