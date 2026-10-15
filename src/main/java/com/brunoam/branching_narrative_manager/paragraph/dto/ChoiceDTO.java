@@ -14,6 +14,7 @@ import java.util.List;
 public record ChoiceDTO(
         @NotNull Integer destinationNumber,
         @NotBlank @Size(max = 80) String description,
-        @Size(max = 4) List<@Valid RequirementDTO> requirements
+        @Size(max = 4) List<@Valid RequirementDTO> requirements,
+        @Size(max = 4) List<@Valid ItemChoiceDTO> itemChoices
 ) {
 }
