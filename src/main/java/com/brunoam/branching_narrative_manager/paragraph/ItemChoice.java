@@ -3,6 +3,7 @@ package com.brunoam.branching_narrative_manager.paragraph;
 import com.brunoam.branching_narrative_manager.item.Item;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,5 +25,6 @@ public class ItemChoice {
     private Item item;
 
     @NotNull
+    @Positive
     private Long quantityGiven;
 }

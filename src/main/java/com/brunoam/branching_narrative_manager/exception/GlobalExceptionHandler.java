@@ -61,7 +61,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGeneralException(Exception ex) {
-        log.error("Unexpected Error: {}", ex.getMessage());
+        log.error("Unexpected Error while processing request", ex);
 
         return new ResponseEntity<>("An unexpected error occurred: " + ex.getClass().getName(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
