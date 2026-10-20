@@ -2,6 +2,7 @@ package com.brunoam.branching_narrative_manager.attribute;
 
 
 import com.brunoam.branching_narrative_manager.story.Story;
+import com.brunoam.branching_narrative_manager.user.Users;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -30,4 +31,8 @@ public class Attribute {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "story_id", nullable = false, updatable = false)
     private Story story;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    private Users user;
 }
