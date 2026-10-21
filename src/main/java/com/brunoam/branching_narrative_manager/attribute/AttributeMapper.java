@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Mapper(componentModel = "spring", uses = {})
 public interface AttributeMapper {
-
+    @Mapping(target = "id", source = "attributeId")
     @Mapping(target = "story", source = "storyId", qualifiedByName = "storyIdToStoryOnAtrtibute")
     Attribute toEntity(AttributeDTO attributeDTO);
 
