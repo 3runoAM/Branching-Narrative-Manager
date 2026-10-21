@@ -1,10 +1,13 @@
 package com.brunoam.branching_narrative_manager.attribute;
 
+import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -16,11 +19,20 @@ public class AttributeFacade {
         attributeService.create(attributeDTO);
     }
 
+    public PageableResultDTO<List<AttributeDTO>> searchAttributes(AttributeByStoryIdSearchDTO searchDTO) {
+        return attributeService.searchByStoryId(searchDTO);
+    }
+
     public AttributeDTO getAttributeById(UUID attributeId) {
         return attributeService.getById(attributeId);
+    }
+
+    public void updateAttribute(UUID attributeId, @Valid AttributeDTO attributeDTO) {
+        attributeService.update(attributeId, attributeDTO);
     }
 
     public void deleteAttribute(UUID attributeId) {
         attributeService.delete(attributeId);
     }
+
 }
