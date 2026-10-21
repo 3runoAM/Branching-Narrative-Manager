@@ -1,13 +1,16 @@
 package com.brunoam.branching_narrative_manager.attribute.controller;
 
 import com.brunoam.branching_narrative_manager.attribute.AttributeFacade;
+import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
+import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -18,7 +21,6 @@ public class AttributeController {
 
     private final AttributeFacade attributeFacade;
 
-    //create
     @PostMapping
     public ResponseEntity<String> createAttribute(@Valid @RequestBody AttributeDTO attributeDTO) {
         log.info("Received request to create attribute: {}", attributeDTO);
@@ -28,9 +30,17 @@ public class AttributeController {
         return ResponseEntity.ok().build();
     }
 
-    //get all
+    @PostMapping("/{storyId}/all")
+    public ResponseEntity<PageableResultDTO<List<AttributeDTO>>> searchAttributes(@PathVariable UUID storyId, @RequestBody AttributeByStoryIdSearchDTO searchDTO) {
+        log.info("Received request to search attributes with criteria: {}", searchDTO);
 
-    //get by id
+        searchDTO = searchDTO.toBuilder().storyId(storyId).build();
+
+        PageableResultDTO<List<AttributeDTO>> result = attributeFacade.searchAttributes(searchDTO);
+
+        return ResponseEntity.ok(result);
+    }
+
     @GetMapping("/{attributeId}")
     public ResponseEntity<AttributeDTO> getAttributeById(@PathVariable UUID attributeId) {
         log.info("Received request to get attribute by ID: {}", attributeId);
@@ -40,9 +50,17 @@ public class AttributeController {
         return ResponseEntity.ok(attributeDTO);
     }
 
-    // Update
+    @PutMapping("/{attributeId}")
+    public ResponseEntity<String> updateAttribute(@PathVariable UUID attributeId, @Valid @RequestBody AttributeDTO attributeDTO) {
+        log.info("Received request to update attribute by ID: {}", attributeId);
 
-    // Delete
+        attributeDTO = attributeDTO.toBuilder().attributeId(attributeId).build();
+
+        attributeFacade.updateAttribute(attributeId, attributeDTO);
+
+        return ResponseEntity.ok().build();
+    }
+
     @DeleteMapping("/{attributeId}")
     public ResponseEntity<String> deleteAttribute(@PathVariable UUID attributeId) {
         log.info("Received request to delete attribute by ID: {}", attributeId);
