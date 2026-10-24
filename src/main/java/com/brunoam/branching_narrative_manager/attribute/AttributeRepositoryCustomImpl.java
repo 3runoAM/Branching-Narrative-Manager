@@ -38,6 +38,7 @@ public class AttributeRepositoryCustomImpl implements AttributeRepositoryCustom 
                 attributeEntity.get("id"),
                 attributeEntity.get("name"),
                 attributeEntity.get("maxValue"),
+                attributeEntity.get("description"),
                 attributeEntity.get("prefix"),
                 attributeEntity.get("story").get("id")
         )).where(predicates.toArray(new Predicate[]{}));
