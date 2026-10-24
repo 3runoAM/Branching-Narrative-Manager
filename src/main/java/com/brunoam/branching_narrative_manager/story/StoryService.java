@@ -56,8 +56,9 @@ class StoryService {
             Integer paragraphCount = storyRepository.countParagraphsFromStoryByIdAndUsersId(id, SecurityUtils.getCurrentUserId()).intValue();
             Integer orphanChoicesCount = storyRepository.countOrphanChoicesByStoryIdAndUsersId(id, SecurityUtils.getCurrentUserId()).intValue();
             Integer itemCount = itemFacade.countItemsByStory(id);
+            Integer attributeCount = storyRepository.countAttributesByStoryIdAndUsersId(id, SecurityUtils.getCurrentUserId()).intValue();
 
-            return storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount, itemCount);
+            return storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount, itemCount, attributeCount);
         }).orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
     }
 

@@ -18,4 +18,7 @@ interface StoryRepository extends JpaRepository<Story, UUID>, StoryRepositoryCus
     Long countParagraphsFromStoryByIdAndUsersId(UUID storyId, UUID userId);
 
     Optional<Story> findByTitleAndUsersId(String title, UUID userId);
+
+    @Query("SELECT COUNT(a) FROM Attribute a WHERE a.story.id = :storyId AND a.user.id = :userId")
+    Long countAttributesByStoryIdAndUsersId(UUID storyId, UUID userId);
 }

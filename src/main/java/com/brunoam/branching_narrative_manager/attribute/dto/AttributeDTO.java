@@ -14,6 +14,7 @@ public record AttributeDTO(
         String name,
         @Positive
         Long maxValue,
+        String description,
         String prefix,
         @NotNull
         UUID storyId

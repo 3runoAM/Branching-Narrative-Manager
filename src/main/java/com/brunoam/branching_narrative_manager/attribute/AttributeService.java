@@ -8,6 +8,8 @@ import com.brunoam.branching_narrative_manager.user.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +30,9 @@ public class AttributeService {
     public void create(AttributeDTO attributeDTO) {
         Optional.ofNullable(attributeDTO)
             .map(dto -> {
+                dto = dto.toBuilder()
+                        .description(cleanDescription(dto.description()))
+                        .build();
                 var userId = SecurityUtils.getCurrentUserId();
                 var attributeEntity = attributeMapper.toEntity(dto);
                 attributeEntity.setUser(userRepository.getReferenceById(userId));
@@ -76,5 +81,9 @@ public class AttributeService {
                 return id;
             })
             .orElseThrow(() -> new IllegalArgumentException("AttributeId cannot be null"));
+    }
+
+    private String cleanDescription(String description) {
+        return Jsoup.clean(description, Safelist.basic());
     }
 }

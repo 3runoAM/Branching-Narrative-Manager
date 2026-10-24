@@ -23,6 +23,8 @@ public class Attribute {
     @NotNull
     private String name;
 
+    private String description;
+
     @Positive
     private Long maxValue;
 

@@ -8,6 +8,7 @@ public record StoryDashboardDTO(
         String plot,
         Integer paragraphCount,
         Integer orphanChoicesCount,
-        Integer itemCount
+        Integer itemCount,
+        Integer attributeCount
 ) {
 }
