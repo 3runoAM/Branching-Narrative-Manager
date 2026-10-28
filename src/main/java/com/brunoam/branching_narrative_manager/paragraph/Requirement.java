@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
+import com.brunoam.branching_narrative_manager.attribute.Attribute;
 import com.brunoam.branching_narrative_manager.item.Item;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -19,9 +20,16 @@ public class Requirement {
     private UUID id;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "item_id", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private RequirementType requirementType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "item_id")
     private Item item;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "attribute_id")
+    private Attribute attribute;
 
     @NotNull
     private Long quantityNeeded;

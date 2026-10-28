@@ -1,43 +1,30 @@
-package com.brunoam.branching_narrative_manager.validation.annotations;
+package com.brunoam.branching_narrative_manager.validation.validators;
 
-import com.brunoam.branching_narrative_manager.paragraph.dto.ChoiceDTO;
+import com.brunoam.branching_narrative_manager.paragraph.RequirementType;
 import com.brunoam.branching_narrative_manager.paragraph.dto.RequirementDTO;
+import com.brunoam.branching_narrative_manager.validation.annotations.ValidRequirementTarget;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
-public class ValidRequirementsValidator implements ConstraintValidator<ValidRequirements, ChoiceDTO> {
+public class RequirementTargetValidator implements ConstraintValidator<ValidRequirementTarget, RequirementDTO> {
 
     @Override
-    public boolean isValid(ChoiceDTO choiceDTO, ConstraintValidatorContext context){
-        if (choiceDTO == null) return true;
+    public boolean isValid(RequirementDTO value, ConstraintValidatorContext context) {
+        if (value == null || value.type() == null) {
+            return true;
+        }
 
-        AtomicBoolean isValid = new AtomicBoolean(true);
-        context.disableDefaultConstraintViolation();
+        boolean hasItemId = value.itemId() != null;
+        boolean hasAttributeId = value.attributeId() != null;
 
-        choiceDTO.requirements().stream().reduce((firstReq, secondReq) -> {
-            if (firstReq.itemId().equals(secondReq.itemId())) {
-                context.buildConstraintViolationWithTemplate("Choice with destination title %s has requirements that are the same:\nRequirement1{\n\ttype:%s;\n\trequirementRef:%s\n}\nRequirement2{\n\ttype:%s;\n\trequirementRef:%s\n}".formatted(choiceDTO.destinationNumber(), firstReq.itemId(), firstReq.quantityNeeded(), secondReq.itemId(), secondReq.quantityNeeded()))
-                        .addPropertyNode("requirements")
-                        .addConstraintViolation();
-                isValid.set(false);
-            }
-            return secondReq;
-        });
+        if (value.type() == RequirementType.HAS_ITEM) {
+            return hasItemId && !hasAttributeId;
+        }
 
-        var requirementItemsId = choiceDTO.requirements().stream().map(RequirementDTO::itemId).toList();
-        var itemChoiceItemsId = choiceDTO.itemChoices().stream().map(itemChoice -> itemChoice.itemId()).toList();
+        if (value.type() == RequirementType.HAS_ATTRIBUTE) {
+            return !hasItemId && hasAttributeId;
+        }
 
-        requirementItemsId.forEach(itemId -> {
-            if (itemChoiceItemsId.contains(itemId)) {
-                context.buildConstraintViolationWithTemplate("Choice with destination title %s has an item required that is given in on the same choice".formatted(choiceDTO.destinationNumber(), itemId))
-                        .addPropertyNode("requirements")
-                        .addConstraintViolation();
-                isValid.set(false);
-            }
-        });
-
-        return isValid.get();
+        return false;
     }
 }
