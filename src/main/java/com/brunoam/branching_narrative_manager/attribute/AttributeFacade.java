@@ -2,6 +2,7 @@ package com.brunoam.branching_narrative_manager.attribute;
 
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
+import com.brunoam.branching_narrative_manager.attribute.dto.MinimalAttributeSelectDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,10 @@ public class AttributeFacade {
         return attributeService.searchByStoryId(searchDTO);
     }
 
+    public List<MinimalAttributeSelectDTO> getAllMinimalAttributesByStoryId(UUID storyId) {
+        return attributeService.getAllMinimalAttributesByStoryId(storyId);
+    }
+
     public AttributeDTO getAttributeById(UUID attributeId) {
         return attributeService.getById(attributeId);
     }
@@ -34,5 +39,4 @@ public class AttributeFacade {
     public void deleteAttribute(UUID attributeId) {
         attributeService.delete(attributeId);
     }
-
 }

@@ -2,6 +2,7 @@ package com.brunoam.branching_narrative_manager.attribute;
 
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
+import com.brunoam.branching_narrative_manager.attribute.dto.MinimalAttributeSelectDTO;
 import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.user.UserRepository;
@@ -50,6 +51,11 @@ public class AttributeService {
                         .orElseThrow(() -> new IllegalArgumentException("Attribute with ID " + id + " does not exist for the current user"));
             })
             .orElseThrow(() -> new IllegalArgumentException("AttributeId cannot be null"));
+    }
+
+    public List<MinimalAttributeSelectDTO> getAllMinimalAttributesByStoryId(UUID storyId) {
+        var userId = SecurityUtils.getCurrentUserId();
+        return attributeRepository.findAllMinimalAttributesByStoryIdAndUsersId(storyId, userId);
     }
 
     public PageableResultDTO<List<AttributeDTO>> searchByStoryId(AttributeByStoryIdSearchDTO searchDTO) {
