@@ -3,6 +3,8 @@ package com.brunoam.branching_narrative_manager.attribute.controller;
 import com.brunoam.branching_narrative_manager.attribute.AttributeFacade;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
+import com.brunoam.branching_narrative_manager.attribute.dto.MinimalAttributeSelectDTO;
+import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,15 @@ public class AttributeController {
         PageableResultDTO<List<AttributeDTO>> result = attributeFacade.searchAttributes(searchDTO);
 
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/{storyId}/all-minimal")
+    public ResponseEntity<List<MinimalAttributeSelectDTO>> getAllMinimalAttributesByStoryId(@PathVariable UUID storyId) {
+        log.info("Received request to get all minimal attributes for story with ID: {}", storyId);
+
+        List<MinimalAttributeSelectDTO> attributes = attributeFacade.getAllMinimalAttributesByStoryId(storyId);
+
+        return ResponseEntity.ok(attributes);
     }
 
     @GetMapping("/{attributeId}")
