@@ -1,6 +1,5 @@
 package com.brunoam.branching_narrative_manager.story;
 
-import com.brunoam.branching_narrative_manager.attribute.AttributeService;
 import com.brunoam.branching_narrative_manager.item.ItemFacade;
 import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
