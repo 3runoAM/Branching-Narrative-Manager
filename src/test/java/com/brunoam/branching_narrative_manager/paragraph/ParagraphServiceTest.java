@@ -149,6 +149,39 @@ class ParagraphServiceTest {
                 verify(paragraphRepository, never()).save(any(Paragraph.class));
             }
         }
+
+        @Test
+        @DisplayName("createParagraph should throw an exception when the story does not exist for the user")
+        void shouldThrowExceptionWhenStoryDoesNotExistForUser() {
+            try (MockedStatic<SecurityUtils> securityUtilsMock = mockStatic(SecurityUtils.class)) {
+                securityUtilsMock.when(SecurityUtils::getCurrentUserId).thenReturn(USER_ID);
+
+                ParagraphDTO paragraphDTO = getValidParagraphDTO();
+                Paragraph paragraph = getValidParagraph();
+
+                when(paragraphRepository.findByParagraphNumberAndStoryIdAndUsersId(
+                        paragraphDTO.paragraphNumber(),
+                        paragraphDTO.storyId(),
+                        USER_ID
+                )).thenReturn(Optional.empty());
+                when(paragraphMapper.toEntity(paragraphDTO)).thenReturn(paragraph);
+                when(paragraphRepository.existsStoryByIdAndUserId(paragraphDTO.storyId(), USER_ID))
+                        .thenReturn(false);
+
+                var exception = assertThrows(
+                        IllegalArgumentException.class,
+                        () -> paragraphService.createParagraph(paragraphDTO)
+                );
+
+                assertEquals(
+                        "Story with ID " + paragraphDTO.storyId() + " does not exist",
+                        exception.getMessage()
+                );
+                verify(paragraphRepository).existsStoryByIdAndUserId(paragraphDTO.storyId(), USER_ID);
+                verify(userRepository, never()).getReferenceById(any(UUID.class));
+                verify(paragraphRepository, never()).save(any(Paragraph.class));
+            }
+        }
     }
 
     @Nested

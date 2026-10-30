@@ -133,6 +133,33 @@ public class ParagraphRepositoryCustomTest {
             assertEquals(0, result.elementCount());
             assertTrue(result.data().isEmpty());
         }
+
+        @Test
+        @DisplayName("Should filter paragraphs by description search term")
+        void shouldFilterParagraphsBySearchTerm() {
+            var storyIdsList = buildDataBase();
+            var storyId = storyIdsList.get(0);
+            var userId = storyIdsList.get(2);
+
+            when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
+            when(repositoryUtils.formarLike("story a")).thenReturn("%story a%");
+
+            PageableResultDTO<List<MinimalParagraphDTO>> result =
+                    paragraphRepository.searchParagraphsByStory(
+                            storyId,
+                            "Story A",
+                            1,
+                            10,
+                            userId
+                    );
+
+            assertEquals(1, result.elementCount());
+            assertEquals(1, result.data().size());
+            assertEquals(1, result.data().get(0).paragraphNumber());
+        }
+
+
+
     }
 
     @Nested
@@ -163,6 +190,28 @@ public class ParagraphRepositoryCustomTest {
 
             assertEquals(0, result.elementCount());
             assertTrue(result.data().isEmpty());
+        }
+
+        @Test
+        @DisplayName("Should filter orphan choices by destination number")
+        void shouldFilterOrphanChoicesBySearchNumber() {
+            var storyIdsList = buildDataBase();
+            var storyId = storyIdsList.get(0);
+            var userId = storyIdsList.get(2);
+
+            when(repositoryUtils.getOffset(1, 10)).thenReturn(0);
+
+            PageableResultDTO<List<Integer>> result =
+                    paragraphRepository.searchOrphanChoicesByStory(
+                            storyId,
+                            2,
+                            1,
+                            10,
+                            userId
+                    );
+
+            assertEquals(1, result.elementCount());
+            assertEquals(List.of(2), result.data());
         }
     }
 }
