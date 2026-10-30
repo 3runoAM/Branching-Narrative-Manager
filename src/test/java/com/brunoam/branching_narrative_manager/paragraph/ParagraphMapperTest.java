@@ -60,8 +60,8 @@ public class ParagraphMapperTest {
         void shouldMapParagraphToParagraphDTO() {
             Paragraph paragraph = getParagraph();
 
-            when(choiceMapper.toDTO(paragraph.getChoices().get(0))).thenReturn(new ChoiceDTO(1, "Choice 1", List.of()));
-            when(choiceMapper.toDTO(paragraph.getChoices().get(1))).thenReturn(new ChoiceDTO(2, "Choice 2", List.of()));
+            when(choiceMapper.toDTO(paragraph.getChoices().get(0))).thenReturn(new ChoiceDTO(1, "Choice 1", List.of(), List.of()));
+            when(choiceMapper.toDTO(paragraph.getChoices().get(1))).thenReturn(new ChoiceDTO(2, "Choice 2", List.of(), List.of()));
 
             ParagraphDTO paragraphDTO = paragraphMapper.toDTO(paragraph);
 
@@ -100,8 +100,8 @@ public class ParagraphMapperTest {
         @DisplayName("Should map ParagraphDTO to Paragraph")
         void shouldMapParagraphDTOToParagraph() {
             UUID storyId = UUID.randomUUID();
-            ChoiceDTO choiceDTO1 = new ChoiceDTO(1, "Choice 1", List.of());
-            ChoiceDTO choiceDTO2 = new ChoiceDTO(2, "Choice 2", List.of());
+            ChoiceDTO choiceDTO1 = new ChoiceDTO(1, "Choice 1", List.of(), List.of());
+            ChoiceDTO choiceDTO2 = new ChoiceDTO(2, "Choice 2", List.of(), List.of());
             ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, List.of(choiceDTO1, choiceDTO2));
 
             when(choiceMapper.toEntity(choiceDTO1)).thenReturn(new Choice(UUID.randomUUID(), 1, "Choice 1", List.of(), List.of(), null));
