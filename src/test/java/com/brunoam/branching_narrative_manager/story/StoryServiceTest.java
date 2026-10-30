@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.story;
 
+import com.brunoam.branching_narrative_manager.attribute.AttributeService;
 import com.brunoam.branching_narrative_manager.item.ItemFacade;
 import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
@@ -147,7 +148,7 @@ public class StoryServiceTest {
         void shouldReturnStoryDashboard_WhenItExists() {
             UUID storyID = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
             Story storyEntity = getStoryEntity();
-            StoryDashboardDTO expectedDTO = new StoryDashboardDTO(storyID, "Valid Title", "Valid Plot Summary", 5, 2, 3);
+            StoryDashboardDTO expectedDTO = new StoryDashboardDTO(storyID, "Valid Title", "Valid Plot Summary", 5, 2, 3, 1);
             Users user = storyEntity.getUsers();
             UUID userId = user.getId();
 
@@ -158,7 +159,8 @@ public class StoryServiceTest {
                 when(storyRepository.countParagraphsFromStoryByIdAndUsersId(storyID, userId)).thenReturn(5L);
                 when(storyRepository.countOrphanChoicesByStoryIdAndUsersId(storyID, userId)).thenReturn(2L);
                 when(itemFacade.countItemsByStory(storyID)).thenReturn(3);
-                when(storyMapper.toStoryDashboardDTO(storyEntity, 5, 2, 3)).thenReturn(expectedDTO);
+                when(storyRepository.countAttributesByStoryIdAndUsersId(storyID, userId)).thenReturn(1L);
+                when(storyMapper.toStoryDashboardDTO(storyEntity, 5, 2, 3, 1)).thenReturn(expectedDTO);
 
                 storyService.getStory(storyID);
             }

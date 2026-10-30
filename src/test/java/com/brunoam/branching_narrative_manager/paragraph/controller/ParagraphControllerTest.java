@@ -82,7 +82,7 @@ public class ParagraphControllerTest {
             mockMvc.perform(post(API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(paragraphDTO))
-            ).andExpect(status().isUnprocessableContent());
+            ).andExpect(status().isBadRequest());
 
             verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
         }
@@ -144,7 +144,7 @@ public class ParagraphControllerTest {
             mockMvc.perform(post(API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(paragraphDTO))
-            ).andExpect(status().isUnprocessableContent());
+            ).andExpect(status().isBadRequest());
 
             verify(paragraphFacade, times(0)).createParagraph(any(ParagraphDTO.class));
         }
