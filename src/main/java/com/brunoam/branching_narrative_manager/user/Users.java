@@ -8,6 +8,7 @@ import java.util.UUID;
 
 @Entity
 @Data
+@EqualsAndHashCode
 public class Users {
     @Id
     @EqualsAndHashCode.Include
