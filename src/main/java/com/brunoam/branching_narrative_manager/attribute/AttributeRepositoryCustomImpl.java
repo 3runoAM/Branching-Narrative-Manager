@@ -1,8 +1,6 @@
 package com.brunoam.branching_narrative_manager.attribute;
 
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
-import com.brunoam.branching_narrative_manager.item.Item;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
 import io.micrometer.common.util.StringUtils;
@@ -25,7 +23,6 @@ public class AttributeRepositoryCustomImpl implements AttributeRepositoryCustom 
     private final EntityManager entityManager;
 
     private final RepositoryUtils repositoryUtils;
-
 
     @Override
     public PageableResultDTO<List<AttributeDTO>> findAttributesByStoryIdAndUserId(UUID storyId, String searchTerm, Integer pageNumber, Integer limit, UUID userId) {

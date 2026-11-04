@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.paragraph.dto;
 
+import com.brunoam.branching_narrative_manager.enemy.dto.EnemyDTO;
 import com.brunoam.branching_narrative_manager.paragraph.Type;
 import com.brunoam.branching_narrative_manager.validation.annotations.ValidChoices;
 import jakarta.validation.Valid;
@@ -17,6 +18,7 @@ public record FullParagraphDTO(
         Integer paragraphNumber,
         String description,
         Type type,
-        List<FullChoiceDTO> choices
+        List<FullChoiceDTO> choices,
+        List<EnemyDTO> enemiesIds
 ) {
 }
