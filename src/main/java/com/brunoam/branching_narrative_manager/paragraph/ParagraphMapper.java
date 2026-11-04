@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.paragraph;
 
 
+import com.brunoam.branching_narrative_manager.enemy.EnemyMapper;
 import com.brunoam.branching_narrative_manager.item.ItemMapper;
 import com.brunoam.branching_narrative_manager.paragraph.dto.FullParagraphDTO;
 import com.brunoam.branching_narrative_manager.paragraph.dto.ParagraphDTO;
@@ -9,7 +10,7 @@ import org.mapstruct.*;
 
 import java.util.UUID;
 
-@Mapper(componentModel = "spring", uses = {ChoiceMapper.class, RequirementMapper.class, ItemMapper.class})
+@Mapper(componentModel = "spring", uses = {ChoiceMapper.class, RequirementMapper.class, ItemMapper.class, EnemyMapper.class})
 interface ParagraphMapper {
     @Mapping(target = "storyId", source = "story.id")
     ParagraphDTO toDTO(Paragraph paragraph);
