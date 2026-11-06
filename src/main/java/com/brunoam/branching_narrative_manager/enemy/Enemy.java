@@ -31,7 +31,7 @@ public class Enemy {
     @Size(max = 10)
     private String tagGroup;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany
     private List<Attribute> attributes;
 
     @ManyToOne(fetch = FetchType.LAZY)
