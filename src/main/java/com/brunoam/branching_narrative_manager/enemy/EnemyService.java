@@ -64,10 +64,10 @@ class EnemyService {
                     UUID current_user = SecurityUtils.getCurrentUserId();
                     Enemy existingEnemy = enemyRepository.findByIdAndUsersIdAndStoryId(enemyId, current_user, enemyDTO.storyId())
                             .orElseThrow(() -> new IllegalArgumentException("Enemy with ID " + enemyId + " does not exist for the current user"));
-
                     dto = enemyDTO.toBuilder().id(existingEnemy.getId()).description(cleanDescription(enemyDTO.description())).build();
-                    existingEnemy = enemyMapper.toEntity(dto);
-                    return existingEnemy;
+                    var updatedEnemy = enemyMapper.toEntity(dto);
+                    updatedEnemy.setUsers(existingEnemy.getUsers());
+                    return updatedEnemy;
                 }).map(enemyRepository::save)
                 .orElseThrow(() -> new IllegalArgumentException("EnemyDTO cannot be null"));
     }
