@@ -1,6 +1,5 @@
 package com.brunoam.branching_narrative_manager.enemy.controller;
 
-
 import com.brunoam.branching_narrative_manager.enemy.EnemyFacade;
 import com.brunoam.branching_narrative_manager.enemy.dto.MinimalEnemySelectDTO;
 import com.brunoam.branching_narrative_manager.enemy.dto.CreateEnemyDTO;
@@ -11,7 +10,6 @@ import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -82,5 +80,4 @@ public class EnemyController {
 
         return ResponseEntity.ok().build();
     }
-
 }
