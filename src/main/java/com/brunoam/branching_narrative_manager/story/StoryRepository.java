@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 interface StoryRepository extends JpaRepository<Story, UUID>, StoryRepositoryCustom {
+    Optional<Story> findByTitleAndUsersId(String title, UUID userId);
+
     Optional<Story> getByIdAndTitleAndUsersId(UUID id, String title, UUID userId);
 
     Optional<Story> getByIdAndUsersId(UUID storyId, UUID userId);
@@ -17,8 +19,12 @@ interface StoryRepository extends JpaRepository<Story, UUID>, StoryRepositoryCus
     @Query("SELECT COUNT(p) FROM Paragraph p WHERE p.story.id = :storyId AND p.users.id = :userId")
     Long countParagraphsFromStoryByIdAndUsersId(UUID storyId, UUID userId);
 
-    Optional<Story> findByTitleAndUsersId(String title, UUID userId);
+    @Query("SELECT COUNT(i) FROM Item i WHERE i.story.id = :storyId AND i.users.id = :userId")
+    Long countItemsByStoryIdAndUsersId(UUID storyId, UUID userId);
 
     @Query("SELECT COUNT(a) FROM Attribute a WHERE a.story.id = :storyId AND a.user.id = :userId")
     Long countAttributesByStoryIdAndUsersId(UUID storyId, UUID userId);
+
+    @Query("SELECT COUNT(e) FROM Enemy e WHERE e.story.id = :storyId AND e.users.id = :userId")
+    Long countEnemiesByStoryIdAndUsersId(UUID storyId, UUID userId);
 }
