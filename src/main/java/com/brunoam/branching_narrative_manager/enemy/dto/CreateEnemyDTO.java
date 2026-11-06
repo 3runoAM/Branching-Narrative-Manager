@@ -1,6 +1,5 @@
 package com.brunoam.branching_narrative_manager.enemy.dto;
 
-import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
 import lombok.Builder;
 
 import java.util.List;
@@ -13,6 +12,6 @@ public record CreateEnemyDTO(
         String description,
         String tagGroup,
         UUID storyId,
-        List<UUID> attributesIds
+        List<UUID> attributes
 ) {
 }
