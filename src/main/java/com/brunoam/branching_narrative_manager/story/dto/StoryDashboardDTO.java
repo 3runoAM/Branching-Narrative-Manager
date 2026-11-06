@@ -9,6 +9,7 @@ public record StoryDashboardDTO(
         Integer paragraphCount,
         Integer orphanChoicesCount,
         Integer itemCount,
-        Integer attributeCount
+        Integer attributeCount,
+        Integer enemyCount
 ) {
 }
