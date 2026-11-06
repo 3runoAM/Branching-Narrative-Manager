@@ -17,6 +17,6 @@ public interface StoryMapper {
 
     MinimalStoryDTO toMinimalStoryDTO(Story story);
 
-    StoryDashboardDTO toStoryDashboardDTO(Story story, Integer paragraphCount, Integer orphanChoicesCount, Integer itemCount, Integer attributeCount);
+    StoryDashboardDTO toStoryDashboardDTO(Story story, Integer paragraphCount, Integer orphanChoicesCount, Integer itemCount, Integer attributeCount, Integer enemyCount);
 
 }
