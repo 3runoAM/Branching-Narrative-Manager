@@ -1,5 +1,6 @@
 package com.brunoam.branching_narrative_manager.enemy.dto;
 
+import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
 import java.util.List;
@@ -10,7 +11,7 @@ public record CreateEnemyDTO(
         UUID id,
         String name,
         String description,
-        String tagGroup,
+        @Size(max = 10) String tagGroup,
         UUID storyId,
         List<UUID> attributes
 ) {
