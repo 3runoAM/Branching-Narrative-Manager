@@ -117,20 +117,24 @@ public class StoryMapperTest {
             Integer orphanChoicesCount = 2;
             Integer itemCount = 3;
             Integer attributeCount = 1;
+            Integer enemyCount = 0;
 
-            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount, itemCount, attributeCount);
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(story, paragraphCount, orphanChoicesCount, itemCount, attributeCount, enemyCount);
 
             assertEquals(story.getId(), dashboardDTO.id());
             assertEquals(story.getTitle(), dashboardDTO.title());
             assertEquals(story.getPlot(), dashboardDTO.plot());
             assertEquals(paragraphCount, dashboardDTO.paragraphCount());
             assertEquals(orphanChoicesCount, dashboardDTO.orphanChoicesCount());
+            assertEquals(itemCount, dashboardDTO.itemCount());
+            assertEquals(attributeCount, dashboardDTO.attributeCount());
+            assertEquals(enemyCount, dashboardDTO.enemyCount());
         }
 
         @Test
         @DisplayName("Should return null when mapping a null Story entity to StoryDashboardDTO")
         void shouldReturnNullWhenMappingNullStoryEntityToStoryDashboardDTO() {
-            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO((Story) null, null, null, null, null);
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO((Story) null, null, null, null, null, null);
 
             assertNull(dashboardDTO);
         }
@@ -142,14 +146,18 @@ public class StoryMapperTest {
             Integer orphanChoicesCount = 2;
             Integer itemCount = 3;
             Integer attributeCount = 1;
+            Integer enemyCount = 0;
 
-            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(null, paragraphCount, orphanChoicesCount, itemCount, attributeCount);
+            StoryDashboardDTO dashboardDTO = storyMapper.toStoryDashboardDTO(null, paragraphCount, orphanChoicesCount, itemCount, attributeCount, enemyCount);
 
             assertNull(dashboardDTO.id());
             assertNull(dashboardDTO.title());
             assertNull(dashboardDTO.plot());
             assertEquals(paragraphCount, dashboardDTO.paragraphCount());
             assertEquals(orphanChoicesCount, dashboardDTO.orphanChoicesCount());
+            assertEquals(itemCount, dashboardDTO.itemCount());
+            assertEquals(attributeCount, dashboardDTO.attributeCount());
+            assertEquals(enemyCount, dashboardDTO.enemyCount());
         }
     }
 
