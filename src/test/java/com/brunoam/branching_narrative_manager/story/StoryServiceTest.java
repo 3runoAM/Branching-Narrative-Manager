@@ -147,7 +147,7 @@ public class StoryServiceTest {
         void shouldReturnStoryDashboard_WhenItExists() {
             UUID storyID = UUID.fromString("5e9a5494-e1c2-4522-bfef-d12ce47ce057");
             Story storyEntity = getStoryEntity();
-            StoryDashboardDTO expectedDTO = new StoryDashboardDTO(storyID, "Valid Title", "Valid Plot Summary", 5, 2, 3, 1);
+            StoryDashboardDTO expectedDTO = new StoryDashboardDTO(storyID, "Valid Title", "Valid Plot Summary", 5, 2, 3, 1, 0);
             Users user = storyEntity.getUsers();
             UUID userId = user.getId();
 
@@ -157,9 +157,10 @@ public class StoryServiceTest {
                 when(storyRepository.getByIdAndUsersId(storyID, userId)).thenReturn(Optional.of(storyEntity));
                 when(storyRepository.countParagraphsFromStoryByIdAndUsersId(storyID, userId)).thenReturn(5L);
                 when(storyRepository.countOrphanChoicesByStoryIdAndUsersId(storyID, userId)).thenReturn(2L);
-                when(itemFacade.countItemsByStory(storyID)).thenReturn(3);
+                when(storyRepository.countItemsByStoryIdAndUsersId(storyID, userId)).thenReturn(3L);
                 when(storyRepository.countAttributesByStoryIdAndUsersId(storyID, userId)).thenReturn(1L);
-                when(storyMapper.toStoryDashboardDTO(storyEntity, 5, 2, 3, 1)).thenReturn(expectedDTO);
+                when(storyRepository.countEnemiesByStoryIdAndUsersId(storyID, userId)).thenReturn(0L);
+                when(storyMapper.toStoryDashboardDTO(storyEntity, 5, 2, 3, 1, 0)).thenReturn(expectedDTO);
 
                 storyService.getStory(storyID);
             }

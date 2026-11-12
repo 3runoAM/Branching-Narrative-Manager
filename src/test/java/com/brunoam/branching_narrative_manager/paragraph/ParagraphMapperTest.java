@@ -102,7 +102,7 @@ public class ParagraphMapperTest {
             UUID storyId = UUID.randomUUID();
             ChoiceDTO choiceDTO1 = new ChoiceDTO(1, "Choice 1", List.of(), List.of());
             ChoiceDTO choiceDTO2 = new ChoiceDTO(2, "Choice 2", List.of(), List.of());
-            ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, List.of(choiceDTO1, choiceDTO2));
+            ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, List.of(choiceDTO1, choiceDTO2), List.of());
 
             when(choiceMapper.toEntity(choiceDTO1)).thenReturn(new Choice(UUID.randomUUID(), 1, "Choice 1", List.of(), List.of(), null));
             when(choiceMapper.toEntity(choiceDTO2)).thenReturn(new Choice(UUID.randomUUID(), 2, "Choice 2", List.of(), List.of(), null));
@@ -120,7 +120,7 @@ public class ParagraphMapperTest {
         @DisplayName("Should map ParagraphDTO with null choices to Paragraph with null choices")
         void shouldMapParagraphDTOWithNullChoicesToParagraphWithEmptyChoices() {
             UUID storyId = UUID.randomUUID();
-            ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, null);
+            ParagraphDTO paragraphDTO = new ParagraphDTO(storyId, 1, "Test paragraph", Type.STORY, null, List.of());
 
             Paragraph paragraph = paragraphMapper.toEntity(paragraphDTO);
 
