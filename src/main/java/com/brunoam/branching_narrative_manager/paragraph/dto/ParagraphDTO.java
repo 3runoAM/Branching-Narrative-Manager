@@ -19,6 +19,6 @@ public record ParagraphDTO(
         @NotNull @Size(max = 2000) String description,
         @NotNull Type type,
         @NotNull @Size(max = 4) List<@Valid ChoiceDTO> choices,
-        List<UUID> enemiesIds
+        @Size(max = 2) List<UUID> enemiesIds
 ) {
 }
