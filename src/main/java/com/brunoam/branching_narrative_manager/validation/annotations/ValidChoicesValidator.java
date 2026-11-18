@@ -55,15 +55,12 @@ public class ValidChoicesValidator implements ConstraintValidator<ValidChoices, 
 
 
         if (dto.type().equals(Type.BATTLE)) {
-
-            if (dto.choices().isEmpty()) {
-                context.buildConstraintViolationWithTemplate("Paragraph of type BATTLE should have at least one choice")
-                        .addPropertyNode("choices")
+            if (dto.enemiesIds() == null || dto.enemiesIds().isEmpty()) {
+                context.buildConstraintViolationWithTemplate("Paragraph of type BATTLE should have at least one enemy")
+                        .addPropertyNode("enemiesIds")
                         .addConstraintViolation();
                 isValid.set(false);
             }
-
-
         }
 
         return isValid.get();
