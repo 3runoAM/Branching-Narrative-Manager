@@ -26,6 +26,8 @@ public interface EnemyMapper {
     @Mapping(target = "storyId", source = "story.id")
     EnemyDTO toDTO(Enemy enemy);
 
+    List<EnemyDTO> toDTOList(List<Enemy> enemies);
+
     @Named("attributeIdsToAttributes")
     default List<Attribute> attributeIdsToAttributes(List<UUID> ids) {
         if (ids == null) {
