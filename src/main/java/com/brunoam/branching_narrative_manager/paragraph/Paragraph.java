@@ -47,6 +47,7 @@ public class Paragraph {
     private List<Choice> choices;
 
     @ManyToMany(fetch = FetchType.LAZY)
+    @Size(max = 2)
     private List<Enemy> enemies;
 
     @ManyToOne(fetch = FetchType.LAZY)
