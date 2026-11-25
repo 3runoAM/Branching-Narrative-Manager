@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.enemy;
 
 import com.brunoam.branching_narrative_manager.enemy.dto.*;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,5 +38,9 @@ public class EnemyFacade {
 
     public void deleteEnemy(UUID enemyId) {
         enemyService.delete(enemyId);
+    }
+
+    public PageableResultDTO<List<MinimalParagraphDTO>> findParagraphsByEnemyId(ParagraphsByEnemyIdSearchDTO searchDTO) {
+        return enemyService.findParagraphsByEnemyId(searchDTO);
     }
 }

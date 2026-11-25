@@ -1,11 +1,8 @@
 package com.brunoam.branching_narrative_manager.enemy.controller;
 
 import com.brunoam.branching_narrative_manager.enemy.EnemyFacade;
-import com.brunoam.branching_narrative_manager.enemy.dto.MinimalEnemySelectDTO;
-import com.brunoam.branching_narrative_manager.enemy.dto.CreateEnemyDTO;
-import com.brunoam.branching_narrative_manager.enemy.dto.EnemyByStoryIdSearchDTO;
-import com.brunoam.branching_narrative_manager.enemy.dto.EnemyDTO;
-import com.brunoam.branching_narrative_manager.enemy.dto.MinimalEnemyDTO;
+import com.brunoam.branching_narrative_manager.enemy.dto.*;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +56,17 @@ public class EnemyController {
         EnemyDTO attributeDTO = enemyFacade.getEnemyById(enemyId);
 
         return ResponseEntity.ok(attributeDTO);
+    }
+
+    @PostMapping("/{enemyId}/related-paragraphs")
+    public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> findParagraphsByEnemyId(@PathVariable @Valid UUID enemyId, ParagraphsByEnemyIdSearchDTO searchDTO) {
+        log.info("Received request to find paragraphs by enemy ID: {}", searchDTO.enemyId());
+
+        searchDTO = searchDTO.toBuilder().enemyId(enemyId).build();
+
+        PageableResultDTO<List<MinimalParagraphDTO>> result = enemyFacade.findParagraphsByEnemyId(searchDTO);
+
+        return ResponseEntity.ok(result);
     }
 
     @PutMapping("/{enemyId}")
