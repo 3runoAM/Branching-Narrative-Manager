@@ -1,10 +1,8 @@
 package com.brunoam.branching_narrative_manager.item.controller;
 
 import com.brunoam.branching_narrative_manager.item.ItemFacade;
-import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
-import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.*;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +37,18 @@ public class ItemController {
 
         return ResponseEntity.ok(item);
     }
+
+    @PostMapping("/{itemId}/related-paragraphs")
+    public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> findParagraphsByItemIdAndUserId(@PathVariable UUID itemId, @RequestBody ParagraphsByItemIdSearchDTO searchDTO) {
+        log.info("Received request to find paragraphs related to item with ID: {}", itemId);
+
+        searchDTO = searchDTO.toBuilder().itemId(itemId).build();
+
+        PageableResultDTO<List<MinimalParagraphDTO>> paragraphs = itemFacade.findParagraphsByItemIdAndUserId(searchDTO);
+
+        return ResponseEntity.ok(paragraphs);
+    }
+
 
     @GetMapping("/{storyId}/all-minimal")
     public ResponseEntity<List<MinimalSelectItemDTO>> getAllMinimalItemsByStoryId(@PathVariable UUID storyId) {

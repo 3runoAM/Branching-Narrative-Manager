@@ -4,7 +4,8 @@ import com.brunoam.branching_narrative_manager.attribute.AttributeFacade;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.MinimalAttributeSelectDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
+import com.brunoam.branching_narrative_manager.attribute.dto.ParagraphsByAttributeIdSearchDTO;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +60,17 @@ public class AttributeController {
         AttributeDTO attributeDTO = attributeFacade.getAttributeById(attributeId);
 
         return ResponseEntity.ok(attributeDTO);
+    }
+
+    @PostMapping("/{attributeId}/related-paragraphs")
+    public ResponseEntity<PageableResultDTO<List<MinimalParagraphDTO>>> findParagraphsByAttributeId(@PathVariable @Valid UUID attributeId, ParagraphsByAttributeIdSearchDTO searchDTO) {
+        log.info("Received request to find paragraphs by attribute ID: {}", searchDTO.attributeId());
+
+        searchDTO = searchDTO.toBuilder().attributeId(attributeId).build();
+
+        PageableResultDTO<List<MinimalParagraphDTO>> result = attributeFacade.findParagraphsByAttributeId(searchDTO);
+
+        return ResponseEntity.ok(result);
     }
 
     @PutMapping("/{attributeId}")

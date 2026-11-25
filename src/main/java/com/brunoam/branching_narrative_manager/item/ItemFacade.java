@@ -1,9 +1,7 @@
 package com.brunoam.branching_narrative_manager.item;
 
-import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
-import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.*;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -43,5 +41,9 @@ public class ItemFacade {
 
     public List<MinimalSelectItemDTO> getAllMinimalItemsByStoryId(UUID storyId) {
         return itemService.getAllMinimalItemsByStoryId(storyId);
+    }
+
+    public PageableResultDTO<List<MinimalParagraphDTO>> findParagraphsByItemIdAndUserId(ParagraphsByItemIdSearchDTO searchDTO) {
+        return itemService.findParagraphsByItemIdAndUserId(searchDTO);
     }
 }

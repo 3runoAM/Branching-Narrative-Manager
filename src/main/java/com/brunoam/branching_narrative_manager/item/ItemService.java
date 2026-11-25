@@ -1,9 +1,7 @@
 package com.brunoam.branching_narrative_manager.item;
 
-import com.brunoam.branching_narrative_manager.item.dto.ItemByStoryIdSearchDTO;
-import com.brunoam.branching_narrative_manager.item.dto.ItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
-import com.brunoam.branching_narrative_manager.item.dto.MinimalSelectItemDTO;
+import com.brunoam.branching_narrative_manager.item.dto.*;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.user.UserRepository;
@@ -84,5 +82,10 @@ class ItemService {
         return Optional.ofNullable(storyId)
                 .map(id -> itemRepository.countItemsByStoryIdAndUsersId(id, SecurityUtils.getCurrentUserId()))
                 .orElseThrow(() -> new IllegalArgumentException("Story ID cannot be null"));
+    }
+
+    public PageableResultDTO<List<MinimalParagraphDTO>> findParagraphsByItemIdAndUserId(ParagraphsByItemIdSearchDTO searchDTO) {
+        var current_user = SecurityUtils.getCurrentUserId();
+        return itemRepository.findParagraphsByItemIdAndUserId(searchDTO.itemId(), searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit(), current_user);
     }
 }
