@@ -3,6 +3,8 @@ package com.brunoam.branching_narrative_manager.attribute;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeByStoryIdSearchDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.AttributeDTO;
 import com.brunoam.branching_narrative_manager.attribute.dto.MinimalAttributeSelectDTO;
+import com.brunoam.branching_narrative_manager.attribute.dto.ParagraphsByAttributeIdSearchDTO;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,5 +40,9 @@ public class AttributeFacade {
 
     public void deleteAttribute(UUID attributeId) {
         attributeService.delete(attributeId);
+    }
+
+    public PageableResultDTO<List<MinimalParagraphDTO>> findParagraphsByAttributeId(ParagraphsByAttributeIdSearchDTO searchDTO) {
+        return attributeService.findParagraphsByAttributeId(searchDTO);
     }
 }

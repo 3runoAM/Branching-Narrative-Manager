@@ -1,14 +1,17 @@
 package com.brunoam.branching_narrative_manager.item;
 
 import com.brunoam.branching_narrative_manager.item.dto.MinimalItemDTO;
+import com.brunoam.branching_narrative_manager.paragraph.Choice;
+import com.brunoam.branching_narrative_manager.paragraph.ItemChoice;
+import com.brunoam.branching_narrative_manager.paragraph.Paragraph;
+import com.brunoam.branching_narrative_manager.paragraph.Requirement;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.shared.util.RepositoryUtils;
 import io.micrometer.common.util.StringUtils;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -49,6 +52,74 @@ public class ItemRepositoryCustomImpl implements ItemRepositoryCustom {
 
         Long totalCount = countSearch(storyId, searchTerm, userId);
         return new PageableResultDTO<>(results, totalCount, pageNumber, limit);
+    }
+
+    @Override
+    public PageableResultDTO<List<MinimalParagraphDTO>> findParagraphsByItemIdAndUserId(UUID itemId, String searchTerm, Integer pageNumber, Integer limit, UUID userId) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<MinimalParagraphDTO> cq = cb.createQuery(MinimalParagraphDTO.class);
+        Root<Paragraph> paragraph = cq.from(Paragraph.class);
+
+        List<Predicate> predicates = commonPredicates(cb, paragraph, searchTerm, userId);
+        predicates.add(itemRelationPredicate(cb, paragraph, itemId));
+
+        cq.select(cb.construct(
+                        MinimalParagraphDTO.class,
+                        paragraph.get("id"),
+                        paragraph.get("paragraphNumber"),
+                        paragraph.get("type")))
+                .distinct(true)
+                .where(cb.and(predicates.toArray(new Predicate[0])))
+                .orderBy(cb.asc(paragraph.get("paragraphNumber")));
+
+        TypedQuery<MinimalParagraphDTO> query = entityManager.createQuery(cq);
+
+        List<MinimalParagraphDTO> results = Optional.ofNullable(limit)
+                .map(l -> query
+                        .setFirstResult(repositoryUtils.getOffset(pageNumber, l))
+                        .setMaxResults(l)
+                        .getResultList())
+                .orElseGet(query::getResultList);
+
+        Long totalCount = countByItem(itemId, searchTerm, userId);
+
+        return new PageableResultDTO<>(results, totalCount, pageNumber, limit);
+    }
+
+    private Long countByItem(UUID itemId, String searchTerm, UUID userId) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+        Root<Paragraph> paragraph = cq.from(Paragraph.class);
+
+        List<Predicate> predicates = commonPredicates(cb, paragraph, searchTerm, userId);
+        predicates.add(itemRelationPredicate(cb, paragraph, itemId));
+
+        cq.select(cb.countDistinct(paragraph))
+                .where(cb.and(predicates.toArray(new Predicate[0])));
+
+        return entityManager.createQuery(cq).getSingleResult();
+    }
+
+    private Predicate itemRelationPredicate(CriteriaBuilder cb, Root<Paragraph> paragraph, UUID itemId) {
+        Join<Paragraph, Choice> choice = paragraph.join("choices");
+        Join<Choice, Requirement> requirement = choice.join("requirements", JoinType.LEFT);
+        Join<Choice, ItemChoice> itemChoice = choice.join("itemChoices", JoinType.LEFT);
+
+        return cb.or(
+                cb.equal(requirement.get("item").get("id"), itemId),
+                cb.equal(itemChoice.get("item").get("id"), itemId));
+    }
+
+    private List<Predicate> commonPredicates(CriteriaBuilder cb, Root<Paragraph> paragraph, String searchTerm, UUID userId) {
+        List<Predicate> predicates = new ArrayList<>();
+        predicates.add(cb.equal(paragraph.get("users").get("id"), userId));
+
+        if (searchTerm != null && !searchTerm.isBlank()) {
+            predicates.add(cb.like(
+                    cb.lower(paragraph.get("description")),
+                    "%" + searchTerm.toLowerCase() + "%"));
+        }
+        return predicates;
     }
 
     private Long countSearch(UUID storyId, String searchTerm, UUID userId) {
