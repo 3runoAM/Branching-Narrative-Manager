@@ -1,6 +1,7 @@
 package com.brunoam.branching_narrative_manager.enemy;
 
 import com.brunoam.branching_narrative_manager.enemy.dto.*;
+import com.brunoam.branching_narrative_manager.paragraph.dto.MinimalParagraphDTO;
 import com.brunoam.branching_narrative_manager.security.SecurityUtils;
 import com.brunoam.branching_narrative_manager.shared.dto.PageableResultDTO;
 import com.brunoam.branching_narrative_manager.user.UserRepository;
@@ -84,9 +85,12 @@ class EnemyService {
                 .orElseThrow(() -> new IllegalArgumentException("EnemyId cannot be null"));
     }
 
+    public PageableResultDTO<List<MinimalParagraphDTO>> findParagraphsByEnemyId(ParagraphsByEnemyIdSearchDTO searchDTO) {
+        var userId = SecurityUtils.getCurrentUserId();
+        return enemyRepository.findParagraphsByEnemyIdAndUserId(searchDTO.enemyId(), searchDTO.searchTerm(), searchDTO.pageNumber(), searchDTO.limit(), userId);
+    }
+
     private String cleanDescription(String description) {
         return Jsoup.clean(description, Safelist.basic());
     }
-
-
 }
