@@ -1,0 +1,21 @@
+<html xmlns:th="http://www.thymeleaf.org"><head>
+    <meta charset="UTF-8"/>
+    <style>
+        @page { size: A5; margin: 18mm; }
+        body { font-family: serif; font-size: 12pt; }
+        .para { margin-bottom: 24pt; }
+        .num { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 12pt; }
+        .desc { text-align: justify; white-space: pre-wrap; margin: 0 0 12pt 0; }
+        .enemy { margin-bottom: 12pt; }
+    </style></head><body>
+<div class="para" th:each="p : ${paragraphs}">
+    <div class="num" th:text="${p.paragraphNumber}"></div>
+    <p class="desc" th:text="${p.description}"></p>
+    <div class="enemy" th:each="e : ${p.enemiesIds}">
+        <b th:text="${e.name}"></b>
+        <div th:each="a : ${e.attributes}" th:text="${a.name} + ': ' + ${a.maxValue}"></div>
+    </div>
+    <div th:each="c : ${p.choices}"
+         th:text="${c.description} + ' → vá para ' + ${c.destinationNumber}"></div>
+</div>
+</body></html>

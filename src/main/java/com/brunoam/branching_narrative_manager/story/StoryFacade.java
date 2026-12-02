@@ -41,4 +41,8 @@ public class StoryFacade {
     public void deleteStory(UUID storyId) {
         storyService.deleteStory(storyId);
     }
+
+    public byte[] export(UUID id, String format) throws Exception {
+        return storyService.export(id, format);
+    }
 }
