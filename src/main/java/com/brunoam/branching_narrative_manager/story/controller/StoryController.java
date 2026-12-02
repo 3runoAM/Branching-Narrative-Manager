@@ -10,6 +10,7 @@ import com.brunoam.branching_narrative_manager.story.dto.UpdateStoryDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.ser.jdk.UUIDSerializer;
@@ -80,4 +81,20 @@ public class StoryController {
 
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/{storyId}/export")
+    public ResponseEntity<byte[]> export(@PathVariable UUID storyId, @RequestParam String format) throws Exception {
+        log.info("Received request to export to {} story with ID: {}", format, storyId);
+
+
+        byte[] file = storyFacade.export(storyId, format);
+        boolean pdf = format.equals("pdf");
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=livro." + format)
+                .contentType(MediaType.parseMediaType(pdf
+                        ? "application/pdf"
+                        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .body(file);
+    }
+
 }
