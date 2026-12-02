@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Mapper(componentModel = "spring", uses = {ChoiceMapper.class, RequirementMapper.class, ItemMapper.class, EnemyMapper.class})
-interface ParagraphMapper {
+public interface ParagraphMapper {
     @Mapping(target = "storyId", source = "story.id")
     @Mapping(target = "enemiesIds", source = "enemies", qualifiedByName = "enemiesToIds")
     ParagraphDTO toDTO(Paragraph paragraph);
